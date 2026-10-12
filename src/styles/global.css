@@ -160,7 +160,9 @@
 @theme {
 	--font-sans:
 		"Helvetica Neue", Helvetica, "Archivo", Arial, system-ui, sans-serif;
-	--font-mono: ui-monospace, "SF Mono", Menlo, "Space Mono", monospace;
+	--font-mono:
+		"Nordwand Mono", ui-monospace, "SF Mono", Menlo, "Space Mono", monospace;
+	--font-serif: "Fraunces", Georgia, serif;
 }
 
 @plugin "@tailwindcss/typography";
