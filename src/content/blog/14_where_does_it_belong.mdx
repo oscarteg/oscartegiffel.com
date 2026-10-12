@@ -1,17 +1,17 @@
 ---
 title: Where Does It Belong?
-description: The one question that separates senior engineers from everyone else.
+description: Choosing where logic belongs, and what that choice makes harder later.
 publishDate: 2026-03-04
 tags: [software development, architecture]
 ---
 
 The fundamental question in software isn't "how do we build this?" It's "where does this belong?"
 
-It scales from the biggest decisions to the smallest ones. Where do we host our data? Which service owns this logic? What module contains this function? Where does this line of code go? Junior engineers freeze at these decision points. Senior engineers move forward because they've internalized the tradeoffs. They've felt the pain of wrong choices enough times to recognize the patterns.
+It scales from the biggest decisions to the smallest ones. Where do we host our data? Which service owns this logic? What module contains this function? Where does this line of code go?
 
-Most problems can be solved at multiple layers. The skill isn't finding a solution. It's choosing the right layer for your constraints.
+Most problems can be solved at multiple layers. The skill isn't finding a solution. It's choosing the layer whose downsides you can live with.
 
-Let me show you what I mean.
+An example.
 
 ## One Problem, Five Layers
 
@@ -39,7 +39,7 @@ Move up one layer. Check the count in your repository code before inserting.
 
 Use Redis for the counting, keep your database for persistence.
 
-**Upside:** Now we're cooking. Redis is designed for exactly this. Your database isn't being hammered. Atomic increments solve the race condition. The right data structure made the algorithm obvious. [Let data drive your design](/taste#210-let-data-drive-your-design). The logic is testable and the errors are clear.
+**Upside:** Redis is designed for exactly this. Your database isn't being hammered. Atomic increments solve the race condition. The right data structure made the algorithm obvious. [Let data drive your design](/taste#210-let-data-drive-your-design). The logic is testable and the errors are clear.
 
 **Downside:** Eventual consistency. Redis says 4,998 requests, your database says 5,000. For rate limiting, being off by a few is probably fine. But you've added a dependency. Redis goes down, your API stops working. You need fallback logic, monitoring, and someone who knows how to run Redis in production.
 
@@ -71,16 +71,10 @@ Three questions I ask myself:
 
 Real systems rarely pick just one layer. Defense in depth works: gateway for DDoS protection, application layer for business rules, database as a final safety net.
 
-## What This Really Teaches
+## Where I got it wrong
 
-I learned this the hard way. I once implemented rate limiting in database triggers at a startup. Clean, impossible to bypass, single source of truth. Then the product team wanted a grace period for customers whose payments failed. Simple requirement.
+I once implemented rate limiting in database triggers at a startup. Clean, impossible to bypass, single source of truth. Then the product team wanted a grace period for customers whose payments failed. Simple requirement.
 
 It turned into a two-day database migration across three tables with a maintenance window. A five-line code change in the application layer became an infrastructure event. I'd chosen the wrong layer. Not because triggers are bad, but because my context (a startup where business logic changed weekly) made them the wrong choice. I picked clever when I should have picked [simple](/taste#29-choose-simple-over-clever).
 
-Junior engineers ask "where does this go?" Senior engineers ask "what happens if I put it here instead?" The difference isn't knowledge. It's curiosity about consequences.
-
-The Germans have a word for this: *Fingerspitzengefühl*. Fingertip feeling. The intuitive sense for making the right call that only comes from years of getting it wrong first.
-
-The right layer isn't about technical superiority. It's about honest assessment of your constraints. The startup choosing database triggers because they lack ops expertise isn't wrong. The enterprise choosing gateway-level limiting because they have a platform team isn't over-engineering. Both are making the right call for their context.
-
-Where does it belong? It depends on who you are, what you're building, and what you're willing to trade. [Adapt your approach to the context](/taste#55-adapt-your-approach-to-the-context).
+The question I ask now isn't "where does this go?" but "what gets harder if I put it here?" The startup choosing database triggers because they have no ops team isn't wrong. The enterprise choosing gateway-level limiting because they have a platform team isn't over-engineering. [It depends on the context](/taste#55-adapt-your-approach-to-the-context), and on what you're willing to trade.

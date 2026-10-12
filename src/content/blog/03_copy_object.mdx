@@ -4,7 +4,7 @@ publishDate: 2023-12-23
 tags: [typescript, javascript]
 ---
 
-JavaScript is full of nuances, and copying objects is one of those things that's deceptively simple. Here's how it's evolved.
+Copying an object in JavaScript looks simple until you hit the difference between a shallow and a deep copy. Here's how the options evolved.
 
 ### ES5 Clone Function
 
@@ -77,8 +77,8 @@ console.log(obj.a); // Output: 1
 console.log(copy.a); // Output: 3
 ```
 
-It's fast, handles all data types, deals with circular references, and is supported by all major browsers.
+It's fast, handles `Date`, `Map`, `Set` and typed arrays, deals with circular references, and is supported by all major browsers.
 
 > **Note:** `structuredClone` does not clone functions, DOM nodes, property descriptors, setters, or getters. The prototype chain is also not duplicated, so the clone is no longer an instance of the original class.
 
-Use `structuredClone`. That's it. That's the conclusion.
+Use `structuredClone` for deep copies, spread for shallow ones.

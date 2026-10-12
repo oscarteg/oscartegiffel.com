@@ -1,5 +1,5 @@
 ---
-title: Effective Error Handling with Result Types in TypeScript
+title: Result types in TypeScript
 tags: [typescript, error-handling]
 publishDate: 2024-04-07
 description: TypeScript has no built-in way to represent "this function might fail" in the type system. Here's how to build one.
@@ -10,7 +10,20 @@ TypeScript doesn't have a built-in way to say "this function might fail" at the 
 
 ## The Result Type
 
-A `Result` wraps the outcome of a function that can succeed or fail. Two things it needs to do:
+A `Result` wraps the outcome of a function that can succeed or fail. This is what using one looks like:
+
+```typescript
+function divide(a: number, b: number): Result<number, string> {
+  return b === 0 ? err("Division by zero") : ok(a / b);
+}
+
+divide(8, 0).match({
+  ok: (value) => console.log(`Result: ${value}`),
+  err: (error) => console.error(`Error: ${error}`),
+});
+```
+
+The signature says it can fail, and `match` makes you handle both branches. Two things the type needs to do:
 
 1. Let you unwrap the underlying value.
 2. Let you build on top of it without unwrapping first.
@@ -69,32 +82,9 @@ export function err<E>(e: E): Err<E> {
 }
 ```
 
-## Using the Result Type
-
-```typescript
-function divide(a: number, b: number): Result<number, string> {
-  return b === 0 ? err("Division by zero") : ok(a / b);
-}
-
-// Example usage
-const result1 = divide(10, 2);
-const result2 = divide(8, 0);
-
-// Pattern matching
-result1.match({
-  ok: (value) => console.log(`Result: ${value}`),
-  err: (error) => console.error(`Error: ${error}`),
-});
-
-result2.match({
-  ok: (value) => console.log(`Result: ${value}`),
-  err: (error) => console.error(`Error: ${error}`),
-});
-```
-
 ## Why Bother
 
-This shares some properties with monads, though it's a simplified version. The main wins:
+This is a simplified monad. The main wins:
 
 1. __The return type tells you an error might happen.__ No more guessing.
 2. __TypeScript forces you to handle both cases.__ You can't ignore the error path.

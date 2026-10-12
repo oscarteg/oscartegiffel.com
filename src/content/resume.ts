@@ -111,7 +111,7 @@ export const experience: Experience[] = [
 			"Built a video player component library end-to-end as the flagship product.",
 			"Page-by-page migration to Next.js — no big-bang rewrite, no feature freeze.",
 			"Set up CI/CD and pushed Domain-Driven Design on the Kotlin services behind it.",
-			"Coached juniors through review, not rewrite — from ticket-takers to slice owners.",
+			"Coached juniors through code review until they owned whole feature slices instead of single tickets.",
 		],
 		stack: ["TypeScript", "React", "Next.js", "Kotlin", "DDD", "CI/CD"],
 	},

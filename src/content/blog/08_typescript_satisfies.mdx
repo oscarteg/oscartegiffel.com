@@ -8,7 +8,7 @@ cover: "./images/08.webp"
 
 Just jotting down some key points about `satisfies` because I keep mixing up its use cases with type annotations.
 
-Here's the thing - `satisfies` is like a type-checker that doesn't narrow down the type inference. Think of it as telling TypeScript "hey, verify this matches the type, but don't lock it down."
+`satisfies` checks a value against a type without changing the inferred type. The value has to match, but TypeScript keeps the narrower type it inferred from the literal.
 
 ```typescript
 // With type annotation
@@ -25,7 +25,7 @@ const colors2 = {
 // Type preserves literal types: { primary: "#0047AB", secondary: "#6082B6" }
 ```
 
-The real magic happens when combining `as const` with `satisfies`. It's like putting your object in a type-safe freezer:
+Combined with `as const` you get both: the object is readonly with literal types, and it still has to match the shape:
 
 ```typescript
 const theme = {
@@ -49,11 +49,9 @@ theme.colors.primary // Autocomplete works!
 
 ## Real-World Use Cases
 
-An common use case I encountered is when working with API responses.
-
 ### API Response Typing
 
-When dealing with API responses, `satisfies` shines by ensuring type safety while preserving specific values:
+The case I ran into: a response object that has to match the API type but should keep its specific values:
 
 ```typescript
 const apiResponse = {
@@ -70,7 +68,7 @@ const apiResponse = {
 
 ### Configuration Objects
 
-Perfect for environment variables and feature flags:
+Environment variables and feature flags:
 
 ```typescript
 const config = {

@@ -20,7 +20,7 @@ const { projects, projectsIntro } = siteMetadata.content;
             <span class="project__status">{project.status}</span>
           </span>
           <img
-            src={project.image}
+            src={project.images[0]}
             alt={`${project.name} preview`}
             loading="lazy"
             decoding="async"

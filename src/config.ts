@@ -32,16 +32,17 @@ export const siteMetadata = {
 				role: "Senior Frontend Developer",
 				company: "DPG Media",
 				via: "Freelance",
+				url: "https://www.dpgmedia.nl",
 				description:
-					"Started as a Senior Developer for the Publishing Services; became the person teams across the company reach out to for a second opinion on code, vision and architecture. Introduced React best practices and frontend development as a whole.",
+					"Started on the Publishing Services team. These days teams across the company ask me for a second opinion on code and architecture.",
 				highlights: [
 					{
 						title: "Legacy migration",
-						body: "led the Javascript → React transition for pages and embeds in articles with emphasis developer experience.",
+						body: "led the move from plain JavaScript to React for article pages and embeds.",
 					},
 					{
-						title: "Guardrail for quality",
-						body: "gatekeeper for the React and UI repositories",
+						title: "Code review",
+						body: "review every change to the shared React and UI repositories.",
 					},
 				],
 				stack: ["React", "Next.js", "TypeScript", "Kotlin"],
@@ -51,8 +52,9 @@ export const siteMetadata = {
 				role: "Senior Fullstack Developer",
 				company: "Polariks",
 				via: "via HeadFWD",
+				url: "https://polariks.com",
 				description:
-					"Building the frontend for a greenhouse data platform — tuning GraphQL and caching to handle large datasets.",
+					"Frontend and BFF for a greenhouse data platform. Most of the work was getting GraphQL and caching to cope with large datasets.",
 				highlights: [],
 				stack: ["React", "TypeScript", "GraphQL", "NestJS"],
 			},
@@ -61,28 +63,34 @@ export const siteMetadata = {
 				role: "Senior Frontend Developer",
 				company: "KVK",
 				via: "via HeadFWD",
+				url: "https://www.kvk.nl",
 				description:
-					"Leading frontend across seven services used by every Dutch business — introduced DDD and started the move to microservices.",
+					"Led the frontend of seven government services every Dutch business uses. Introduced DDD boundaries and started the split into micro-frontends.",
 				highlights: [],
 				stack: ["React", "TypeScript", "Redux", "xState"],
 			},
 		],
-		projectsIntro:
-			"Side projects double as my lab each one solves a real problem for myself or my family.",
+		projectsIntro: "Things I'm building for myself or my family.",
 		projects: [
 			{
 				name: "JustWhisk",
 				status: "In development",
-				image: "/images/projects/justwhisk.webp",
+				images: [
+					"/images/projects/justwhisk.webp",
+					"/images/projects/justwhisk-2.webp",
+				],
 				description:
-					"Online recipes buried under blog stories, and grandma's family recipes stuck on paper. Building a place that fixes both.",
+					"Online recipes are buried under blog stories and grandma's are on paper. One place for both.",
 				stack: ["TanStack Start", "React", "Convex", "TypeScript"],
 				url: "https://justwhisk.com",
 			},
 			{
 				name: "Blackjack Learner",
 				status: "In development",
-				image: "/images/projects/blackjacklearner.webp",
+				images: [
+					"/images/projects/blackjacklearner.webp",
+					"/images/projects/blackjacklearner-2.webp",
+				],
 				description:
 					"A practice tool for learning basic strategy and card counting.",
 				stack: ["SolidJS", "TypeScript"],

@@ -63,7 +63,7 @@ type Props =
 <Button type="button" onClick={() => {}} href="/home" />;
 ```
 
-Now TypeScript enforces the constraint. You can't pass both `onClick` and `href`. The consumer knows exactly which props are valid for each variant. Mistakes are caught at compile-time, not runtime.
+Now you can't pass both `onClick` and `href`, and the consumer sees exactly which props go with each variant.
 
 ## Using Discriminated Unions on React Reducers
 
@@ -108,9 +108,9 @@ dispatch({ type: "FETCH_SUCCESS", payload: books });
 dispatch({ type: "FETCH_ERROR", payload: error });
 ```
 
-Each state variant only carries the data it needs. When the status is `"success"`, `data` exists. When it's `"error"`, `error` exists. TypeScript narrows the type based on the discriminant, so you get autocomplete and type safety in your switch branches for free.
+Each state variant only carries the data it needs. When the status is `"success"`, `data` exists. When it's `"error"`, `error` exists. TypeScript narrows on the discriminant, so the switch branches get autocomplete for free.
 
-The pattern is simple but the guarantee of type safety is what matters. Invalid states become unrepresentable.
+Invalid states become unrepresentable.
 
 ### Useful Sources
 

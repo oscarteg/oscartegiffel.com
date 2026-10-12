@@ -19,7 +19,7 @@ const roadmap = [
 	},
 	{
 		title: "Data Structures & Algorithms",
-		description: "Deepening fundamentals in algorithms and problem solving.",
+		description: "Getting better at data structures and algorithms.",
 	},
 ];
 
@@ -55,7 +55,9 @@ const verses = [
 
 <Body title="Oscar te Giffel" description="Finding meaning in code, life and humans">
   <section class="hero">
-    <p class="label label--wide hero__eyebrow">Freelance · Senior Fullstack Engineer</p>
+    <div class="hero__top">
+      <p class="label label--wide hero__eyebrow">Freelance · Senior Fullstack Engineer</p>
+    </div>
     <h1 class="hero__title">Finding meaning in code, life and humans<span class="stop">.</span></h1>
 
     <div class="hero__grid">
@@ -67,7 +69,7 @@ const verses = [
       </ul>
       <div class="hero__copy">
         <p>I'm a fullstack engineer, freelance since 2023. The paid work is mostly React, TypeScript and Kotlin for large Dutch organisations like DPG Media and KVK: codebases that have been around for a decade and will be around for another one. Off the clock it's Go, Rust, Zig and Swift, a homelab in Terraform, and side projects that solve a real problem for me or my family.</p>
-        <p>What you get is someone who still cares about the code after the sprint ends. I'll tell you when a shortcut costs more than it saves, and I'll leave the codebase in a state your next hire can pick up.</p>
+        <p>I care about keeping the code understandable for whoever works on it next. I'll tell you when a shortcut costs more than it saves.</p>
       </div>
     </div>
   </section>
@@ -75,10 +77,10 @@ const verses = [
   <section class="section now">
     <div>
       <p class="label label--wide label--accent now__eyebrow">Right now</p>
-      <h2 class="now__title">Helping organizations adopt AI end-to-end<span class="stop">.</span></h2>
+      <h2 class="now__title">Helping teams use AI beyond writing code<span class="stop">.</span></h2>
     </div>
     <div class="now__copy">
-      <p>Most teams already have AI writing some of their code. Fewer have it anywhere else. On my own projects every change starts as a spec in Linear; an agent turns it into a branch and a pull request, a second agent reviews it, and I read what comes back before anything merges. I built the tooling that makes that work, from the review skills to a Linear agent you can @mention on an issue.</p>
+      <p>Most teams already have AI writing some of their code. Fewer have it anywhere else. On my own projects every change starts as a spec in Linear. An agent turns it into a branch and a pull request, a second agent reviews it, and I read what comes back before anything merges. I built the tooling that makes that work, from the review skills to a Linear agent you can @mention on an issue.</p>
       <p>I help teams get there: where to let the agent run, where to keep a person in the loop, and how to keep understanding code you didn't type. I do my best work with people who talk plainly. Little ego, no politics, and honest feedback in both directions.</p>
     </div>
   </section>
@@ -160,8 +162,16 @@ const verses = [
 		padding: 100px 0 96px;
 	}
 
-	.hero__eyebrow {
+	.hero__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
 		margin: 0 0 40px;
+	}
+
+	.hero__eyebrow {
+		margin: 0;
 	}
 
 	.hero__title {

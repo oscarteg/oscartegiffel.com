@@ -6,8 +6,8 @@ edition: "2026-08-06"
 markdownUrl: /taste.md
 layout: ../layouts/taste.astro
 preface:
-  - This is my code taste, written down. Not rules, a compass. Five chapters, thirty-four verses, each one a position I arrived at by building software and getting it wrong first. Some are borrowed from people smarter than me. Most are scar tissue.
-  - Taste evolves. What I believed five years ago about testing, abstraction, and "clean" code isn't what I believe now, and I expect the same gap five years from here. So this book is versioned, not carved. Each edition is a snapshot of what holds up today, and the revisions record what changed.
+  - This is my code taste, written down. Not rules, a compass. Five chapters, thirty-four verses, each one a position I arrived at by building software and getting it wrong first. Some are borrowed from people smarter than me. Most I learned by getting it wrong.
+  - Taste evolves. What I believed five years ago about testing, abstraction, and "clean" code isn't what I believe now, and I expect the same gap five years from here. So this book is versioned. Each edition is a snapshot of what holds up today, and the revisions record what changed.
 draftChapters: [6]
 ---
 ## Chapter 1 — Foundation: Communication & Growth
@@ -40,7 +40,7 @@ Admit mistakes publicly. Hold yourself accountable. Seek out the uncomfortable l
 
 Don't just point at problems. Propose solutions. Instead of throwing issues "over the fence," take ownership and work collaboratively, regardless of your role boundaries.
 
-This mirrors the [Hollywood Principle](#42-hollywood-principle-dont-call-us-well-call-you) in modular design: don't wait for someone else to fix your problems, but also don't reach into other people's domains uninvited. Own your boundary, propose across boundaries, collaborate at the interfaces.
+Don't wait for someone else to fix your problems, but don't reach into other people's domains uninvited either. Own your part, and propose changes where it touches someone else's.
 
 ### 1:6 Words Matter
 
@@ -147,7 +147,7 @@ Components shouldn't reach out to query their environment. They receive everythi
 
 When a component checks environment variables, global state, or external context, that's a hidden dependency. Dependencies should be explicit in function signatures and constructors. The caller provides what's needed; the component doesn't go looking for it.
 
-This is the foundation of [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) and inversion of control. Your component shouldn't reach across boundaries to solve problems outside its domain. See also [owning problems](#15-own-problems-propose-solutions).
+This is the foundation of [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) and inversion of control. Your component shouldn't reach across boundaries to solve problems outside its domain.
 
 ### 4:3 Inversion of Control
 
@@ -203,8 +203,6 @@ Your ability to influence depends on your ability to understand others' perspect
 
 The most valuable skill in senior engineering isn't writing code. It's clarifying problems. Most technical failures trace back to solving the wrong problem or misunderstanding the real constraints. Frame each challenge in its customer and business context, then distill it to its essence.
 
-Clarity is force multiplication.
-
 ### 5:5 Adapt Your Approach to the Context
 
 Adjust your methods to fit each team, project, and product. Seek differing perspectives. Be willing to change your mind. Multiple viable solutions often exist, and sometimes the best solution is solving a different problem entirely.
@@ -219,7 +217,7 @@ This connects to [killing dead code](#24-code-never-dies-you-have-to-kill-it). R
 
 ### 5:7 Learn Continuously, Teach Broadly
 
-Your value multiplies when you teach others. One person writing great code creates local impact. One person raising the capability of an entire team creates systemic impact.
+Teaching someone helps beyond the task you're working on. Your own code only improves the codebase you're in; a team you've taught improves every codebase it touches.
 
 The best engineers are also teachers, whether through code review, documentation, or mentorship.
 
