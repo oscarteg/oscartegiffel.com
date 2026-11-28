@@ -1,0 +1,228 @@
+import { posix } from "node:path";
+import { extractFrontmatter, parseFrontmatter } from "@astrojs/markdown-remark";
+import MarkdownIt from "markdown-it";
+import sanitizeHtml from "sanitize-html";
+
+export const topicNames: Record<string, string> = {
+	"ai-engineering": "AI engineering",
+	"staff-engineer": "Staff engineering",
+	"leetcode-patterns": "Algorithm patterns",
+	"typescript-type-system": "TypeScript",
+	productivity: "Productivity",
+	mindset: "Mindset",
+	mountaineering: "Mountaineering",
+	spanish: "Spanish",
+	"reading-list": "Reading list",
+	"travel-destinations": "Travel",
+	"gorpcore-style": "Outdoor style",
+	"options-trading": "Options trading",
+};
+
+export type VaultFile = { path: string; markdown: string };
+export type VaultDocument = {
+	path: string;
+	topic: string;
+	slug: string;
+	href: string;
+	title: string;
+	kind: string;
+	updated: string;
+	markdown: string;
+};
+
+/** Only these paths may cross from the private repository into the public site. */
+export function isPublishedPath(path: string): boolean {
+	const match =
+		/^([a-z0-9-]+)\/(?:index\.md|(?:pages|sources)\/([a-z0-9-]+)\.md)$/.exec(
+			path,
+		);
+	return Boolean(
+		match?.[1] &&
+			Object.hasOwn(topicNames, match[1]) &&
+			!match[2]?.endsWith("-raw"),
+	);
+}
+
+export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
+	const documents: VaultDocument[] = [];
+	const hrefs = new Set<string>();
+	for (const file of files) {
+		if (!isPublishedPath(file.path)) continue;
+		const raw = extractFrontmatter(file.markdown);
+		// Private, unused metadata can contain unquoted prose that is not valid YAML.
+		const metadata =
+			raw
+				?.split("\n")
+				.filter((line) => /^(type|created|updated):/.test(line))
+				.join("\n") ?? "";
+		const { frontmatter } = parseFrontmatter(`---\n${metadata}\n---`);
+		const content =
+			raw === undefined
+				? file.markdown
+				: file.markdown.replace(`---${raw}---`, "");
+		const isIndex = file.path.endsWith("/index.md");
+		const kind: unknown = frontmatter.type;
+		const allowedKinds = file.path.includes("/sources/")
+			? ["source-summary"]
+			: ["concept", "entity", "synthesis", "comparison"];
+		if (!isIndex && (typeof kind !== "string" || !allowedKinds.includes(kind)))
+			continue;
+
+		// Fail rather than silently publish credentials or local filesystem details.
+		if (
+			/\/(?:Users|home)\/|file:\/\/|[A-Z]:\\Users\\|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{20,}|github_pat_[a-zA-Z0-9_]{20,}/.test(
+				content,
+			)
+		) {
+			throw new Error(
+				`Private content detected in wiki document: ${file.path}`,
+			);
+		}
+		const topic = file.path.split("/")[0];
+		if (!topic) continue;
+		const slug = isIndex
+			? topic
+			: `${topic}/${kind === "source-summary" ? "sources/" : ""}${posix.basename(file.path, ".md")}`;
+		const href = `/vault/${slug}/`;
+		if (hrefs.has(href)) throw new Error(`Duplicate wiki URL: ${href}`);
+		hrefs.add(href);
+		const heading = /^# (.+)$/m.exec(content)?.[1];
+		if (!heading) throw new Error(`Missing wiki title: ${file.path}`);
+		const title = new MarkdownIt()
+			.parseInline(heading, {})
+			.flatMap((token) => token.children ?? [])
+			.map((token) => token.content)
+			.join("");
+		const updated: unknown = frontmatter.updated ?? frontmatter.created;
+		documents.push({
+			path: file.path,
+			topic,
+			slug,
+			href,
+			title,
+			kind: isIndex ? "Topic" : String(kind),
+			updated:
+				updated instanceof Date
+					? updated.toISOString().slice(0, 10)
+					: typeof updated === "string" && /^\d{4}-\d{2}-\d{2}$/.test(updated)
+						? updated
+						: "",
+			markdown: content,
+		});
+	}
+	if (!documents.length)
+		throw new Error("No publishable wiki documents found.");
+	return documents.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+export function renderDocument(
+	document: VaultDocument,
+	documents: VaultDocument[],
+) {
+	const markdown = new MarkdownIt({ html: false });
+	const paths = new Map(documents.map((entry) => [entry.path, entry.href]));
+	const links = new Map(
+		documents
+			.filter(
+				(entry) =>
+					entry.topic === document.topic && entry.path !== document.path,
+			)
+			.sort(
+				(a, b) =>
+					Number(b.kind === "source-summary") -
+					Number(a.kind === "source-summary"),
+			)
+			.map((entry) => [posix.basename(entry.path, ".md"), entry.href]),
+	);
+	for (const entry of documents.filter(
+		(entry) => entry.topic === document.topic,
+	))
+		links.set(entry.path.slice(document.topic.length + 1, -3), entry.href);
+	markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
+		const match = /^\[\[([^\]\n|]+)(?:\|([^\]\n]+))?\]\]/.exec(
+			state.src.slice(state.pos),
+		);
+		if (!match?.[1]) return false;
+		if (!silent) {
+			const href = links.get(match[1]);
+			if (href) state.push("link_open", "a", 1).attrSet("href", href);
+			state.push("text", "", 0).content = match[2] ?? match[1];
+			if (href) state.push("link_close", "a", -1);
+		}
+		state.pos += match[0].length;
+		return true;
+	});
+
+	const headings: { id: string; text: string }[] = [];
+	const ids = new Map<string, number>();
+	const tokens = markdown.parse(document.markdown, {});
+	if (tokens[0]?.type === "heading_open" && tokens[0].tag === "h1")
+		tokens.splice(0, 3);
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index];
+		if (!token) continue;
+		if (token.type === "heading_open") {
+			const text = tokens[index + 1]?.content ?? "";
+			const base = text
+				.toLowerCase()
+				.replace(/[^\p{L}\p{N}]+/gu, "-")
+				.replace(/^-|-$/g, "");
+			const count = ids.get(base) ?? 0;
+			ids.set(base, count + 1);
+			const id = count ? `${base}-${count}` : base;
+			token.attrSet("id", id);
+			if (token.tag === "h2") headings.push({ id, text });
+		}
+		if (token.type === "inline" && token.children) {
+			// Obsidian callouts remain ordinary accessible blockquotes.
+			const first = token.children[0];
+			if (
+				tokens[index - 2]?.type === "blockquote_open" &&
+				first?.type === "text"
+			)
+				first.content = first.content.replace(/^\[!(\w+)\][+-]?\s*/, "$1: ");
+			for (const child of token.children) {
+				if (child.type !== "link_open") continue;
+				const href = String(child.attrGet("href") ?? "");
+				if (/^https?:\/\//i.test(href) || href.startsWith("#")) continue;
+				if (documents.some((entry) => entry.href === href)) continue;
+				const [relative, hash] = href.split("#");
+				const target = relative
+					? paths.get(
+							posix.normalize(
+								posix.join(posix.dirname(document.path), decodeURI(relative)),
+							),
+						)
+					: undefined;
+				child.attrSet(
+					"href",
+					target ? `${target}${hash ? `#${hash}` : ""}` : "",
+				);
+			}
+		}
+	}
+	markdown.renderer.rules.image = (imageTokens, index) =>
+		markdown.utils.escapeHtml(imageTokens[index]?.content ?? "");
+	const html = sanitizeHtml(
+		markdown.renderer.render(tokens, markdown.options, {}),
+		{
+			allowedTags: sanitizeHtml.defaults.allowedTags,
+			allowedAttributes: {
+				a: ["href"],
+				h1: ["id"],
+				h2: ["id"],
+				h3: ["id"],
+				h4: ["id"],
+				code: ["class"],
+			},
+			allowedSchemes: ["https", "http"],
+			transformTags: {
+				a: (tagName, attributes) =>
+					attributes.href
+						? { tagName, attribs: attributes }
+						: { tagName: "span", attribs: {} },
+			},
+		},
+	);
+	return { html, headings };
+}

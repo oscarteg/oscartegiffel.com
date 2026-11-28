@@ -1,0 +1,180 @@
+---
+import Standalone from "../../layouts/standalone.astro";
+import { renderDocument, topicNames } from "../../features/vault/lib/content";
+import { loadVault } from "../../features/vault/lib/load";
+import "../../features/vault/vault.css";
+
+export async function getStaticPaths() {
+	const vault = await loadVault();
+	return [
+		{ params: { slug: undefined }, props: { vault, document: undefined } },
+		...vault.documents.map((document) => ({
+			params: { slug: document.slug },
+			props: { vault, document },
+		})),
+	];
+}
+
+const { vault, document } = Astro.props;
+const rendered = document ? renderDocument(document, vault.documents) : undefined;
+const topics = Object.entries(topicNames).filter(([slug]) =>
+	vault.documents.some((entry) => entry.topic === slug),
+);
+const articles = vault.documents.filter((entry) => entry.kind !== "Topic");
+const topicArticles = articles.filter((entry) => entry.topic === document?.topic);
+---
+
+<Standalone
+	title={`${document?.title ?? "The vault"} · Oscar Tegiffel`}
+	description="A public collection of notes on engineering, learning, and life outside the screen."
+>
+	<a class="skip-link" href="#reading">Skip to content</a>
+	<div class="vault">
+		<aside class="vault-sidebar">
+			<div class="vault-brand">
+				<a href="/vault/" aria-label="The vault home">OT<span>/</span>VAULT</a>
+				<button class="vault-menu" type="button" aria-controls="vault-navigation" aria-expanded="false" hidden>Browse</button>
+			</div>
+			<div id="vault-navigation">
+				<form class="vault-search" role="search" hidden>
+					<label for="vault-query">Find a note</label>
+					<input id="vault-query" type="search" placeholder="Search titles…" autocomplete="off" />
+				</form>
+				<div class="search-results" hidden>
+					<p class="eyebrow" role="status" aria-live="polite"></p>
+					<ul>
+						{articles.map((entry) => (
+							<li data-search-title={`${entry.title} ${topicNames[entry.topic]}`.toLowerCase()}>
+								<a href={entry.href}>{entry.title}<small>{topicNames[entry.topic]}</small></a>
+							</li>
+						))}
+					</ul>
+				</div>
+				<nav class="topic-navigation" aria-label="Wiki topics">
+					<p class="eyebrow">The collection</p>
+					<ul>
+						{topics.map(([slug, name]) => (
+							<li>
+								<a href={`/vault/${slug}/`} aria-current={document?.slug === slug ? "page" : undefined} class:list={{ "active-topic": document?.topic === slug }}>
+									<span>{name}</span>
+									<span class="topic-count">{articles.filter((entry) => entry.topic === slug).length}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+				<a class="vault-home-link" href="/">Oscar Tegiffel ↗</a>
+			</div>
+		</aside>
+
+		<main id="reading" class:list={["vault-main", { "vault-overview": !document }]} tabindex="-1">
+			<header class="vault-topline">
+				<nav aria-label="Breadcrumb">
+					<a href="/vault/">The vault</a>
+					{document && <><span aria-hidden="true">/</span><a href={`/vault/${document.topic}/`}>{topicNames[document.topic]}</a></>}
+				</nav>
+				<span class="eyebrow">Notes, connected.</span>
+			</header>
+			{document && rendered ? (
+				<div class="reading-layout">
+					<article class="vault-article">
+						<header class="article-heading">
+							<p class="eyebrow">{document.kind.replace("-", " ")}{document.updated && <> <span aria-hidden="true">·</span> Updated <time datetime={document.updated}>{document.updated}</time></>}</p>
+							<h1>{document.title}</h1>
+						</header>
+						<div class="vault-prose" set:html={rendered.html} />
+						<footer class="article-footer">
+							<a href={`/vault/${document.topic}/`}>All {topicNames[document.topic]} notes</a>
+							<a href="#reading">Back to top ↑</a>
+						</footer>
+					</article>
+					<aside class="reading-rail">
+						{rendered.headings.length > 0 && (
+							<nav aria-label="On this page">
+								<p class="eyebrow">On this page</p>
+								<ul>{rendered.headings.map((heading) => <li><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ul>
+							</nav>
+						)}
+						{document.kind !== "Topic" && (
+							<nav aria-label="More in this topic">
+								<p class="eyebrow">In this collection</p>
+								<ul>{topicArticles.filter((entry) => entry.href !== document.href && entry.kind !== "source-summary").slice(0, 6).map((entry) => <li><a href={entry.href}>{entry.title}</a></li>)}</ul>
+							</nav>
+						)}
+					</aside>
+				</div>
+			) : (
+				<>
+					<header class="vault-intro">
+						<p class="eyebrow">Journal of Everything / Public wiki</p>
+						<h1>A place for<br />what I learn.</h1>
+						<p>Notes on building software, understanding things, and getting outside. Collected, connected, and still a work in progress.</p>
+						<div class="collection-meta"><span>{topics.length} collections</span><span>{articles.length} notes & source summaries</span></div>
+					</header>
+					<section class="collections" aria-label="Collections">
+						{topics.map(([slug, name], index) => {
+							const entries = articles.filter((entry) => entry.topic === slug && entry.kind !== "source-summary");
+							return (
+								<a class="collection" href={`/vault/${slug}/`}>
+									<span class="collection-number">{String(index + 1).padStart(2, "0")}</span>
+									<div><h2>{name}</h2><p>{entries.slice(0, 3).map((entry) => entry.title).join(" · ")}</p></div>
+									<span class="collection-arrow" aria-hidden="true">↗</span>
+								</a>
+							);
+						})}
+					</section>
+					<footer class="vault-footnote">
+						<p>These are working notes, not finished answers. References to unpublished source material appear as plain text.</p>
+						<span class="eyebrow">{vault.revision === "local" ? "Local preview" : `Snapshot ${vault.revision.slice(0, 7)}`}</span>
+					</footer>
+				</>
+			)}
+		</main>
+	</div>
+</Standalone>
+
+<script>
+	const menu = document.querySelector<HTMLButtonElement>(".vault-menu");
+	const navigation = document.querySelector<HTMLElement>("#vault-navigation");
+	const search = document.querySelector<HTMLFormElement>(".vault-search");
+	const input = document.querySelector<HTMLInputElement>("#vault-query");
+	const results = document.querySelector<HTMLElement>(".search-results");
+	const topics = document.querySelector<HTMLElement>(".topic-navigation");
+	const status = results?.querySelector<HTMLElement>("[role=status]");
+	if (menu && navigation && search && input && results && topics && status) {
+		const mobile = window.matchMedia("(max-width: 760px)");
+		const updateMenu = () => {
+			navigation.hidden = mobile.matches && menu.getAttribute("aria-expanded") !== "true";
+		};
+		menu.hidden = false;
+		search.hidden = false;
+		updateMenu();
+		mobile.addEventListener("change", updateMenu);
+		menu.addEventListener("click", () => {
+			const open = menu.getAttribute("aria-expanded") !== "true";
+			menu.setAttribute("aria-expanded", String(open));
+			menu.textContent = open ? "Close" : "Browse";
+			updateMenu();
+		});
+		navigation.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && mobile.matches) {
+				menu.setAttribute("aria-expanded", "false");
+				menu.textContent = "Browse";
+				updateMenu();
+				menu.focus();
+			}
+		});
+		search.addEventListener("submit", (event) => event.preventDefault());
+		input.addEventListener("input", () => {
+			const query = input.value.trim().toLowerCase();
+			results.hidden = !query;
+			topics.hidden = Boolean(query);
+			let count = 0;
+			for (const item of results.querySelectorAll<HTMLElement>("[data-search-title]")) {
+				item.hidden = !item.dataset.searchTitle?.includes(query);
+				if (!item.hidden) count++;
+			}
+			status.textContent = count ? `${count} ${count === 1 ? "note" : "notes"} found` : "No notes found. Try another title.";
+		});
+	}
+</script>

@@ -13,6 +13,32 @@ pnpm check        # biome format + lint + organize imports
 pnpm test         # vitest
 ```
 
+## Public vault
+
+`/vault/` is a standalone reader for the curated wiki in the private
+`oscarteg/journal-of-everything` repository. Each build uses one snapshot of
+`main`. Publishing a new vault snapshot takes effect on the next site build;
+there is no automatic rebuild when the vault repository changes.
+
+Production requires `VAULT_GITHUB_APP_ID` and `VAULT_GITHUB_APP_PRIVATE_KEY`
+(the PEM contents) for **CitadelAetheron**, with repository **Contents: read**
+permission. Cloudflare Pages receives these through Terraform in `citadel`.
+The build requests a short-lived installation token restricted to
+`journal-of-everything` and `contents: read`, then revokes it after fetching.
+Neither the key nor token is sent to the browser. Missing credentials or
+failed downloads fail the build rather than publishing an empty or stale wiki.
+
+For local development, point `VAULT_SOURCE_DIR` at an absolute path to
+`3-resources/wiki` in a local copy of the vault, then run `pnpm dev` or
+`pnpm build`. This override is rejected on Cloudflare Pages.
+
+The publication allowlist lives in `src/features/vault/lib/content.ts`.
+It includes topic indexes, typed concept/entity/synthesis/comparison pages,
+and source summaries in the named topics. Journals, logs, raw captures,
+attachments, frontmatter, and repository history are not published. Links to
+unpublished notes become plain text. Only titles and topic names are searched.
+Adding a topic to the allowlist makes its eligible documents public.
+
 ## Committing & pushing with jj
 
 This repo is colocated (jj layered over git). Trunk-based — work directly on `main`, no feature branches. Remote is `origin` pointing at GitHub.
