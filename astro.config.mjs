@@ -28,7 +28,9 @@ export default defineConfig({
 		}),
 		sitemap({
 			filter: (page) =>
-				!page.includes("/principles") && !page.includes("/village-map/v/"),
+				!page.includes("/principles") &&
+				!page.includes("/village-map/v/") &&
+				!/^\/vault(?:\/|$)/.test(new URL(page).pathname),
 		}),
 		solidJs(),
 	],

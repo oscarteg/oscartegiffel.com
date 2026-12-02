@@ -28,6 +28,7 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 	title={`${document?.title ?? "The vault"} · Oscar Tegiffel`}
 	description="A public collection of notes on engineering, learning, and life outside the screen."
 >
+	<meta slot="head" name="robots" content="noindex, nofollow" />
 	<a class="skip-link" href="#reading">Skip to content</a>
 	<div class="vault">
 		<aside class="vault-sidebar">
