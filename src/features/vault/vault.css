@@ -305,6 +305,64 @@ input {
 	max-width: 100%;
 	height: auto;
 }
+.vault-image-trigger {
+	display: block;
+	max-width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: zoom-in;
+}
+.vault-image-zoom {
+	width: calc(100vw - 32px);
+	height: calc(100dvh - 32px);
+	max-width: none;
+	max-height: none;
+	padding: 16px;
+	border: 1px solid var(--vault-line);
+	background: var(--vault-paper);
+	color: var(--vault-ink);
+}
+.vault-image-zoom[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 16px;
+}
+.vault-image-zoom::backdrop {
+	background: rgb(0 0 0 / 70%);
+}
+.vault-image-zoom header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+.vault-image-zoom h2 {
+	margin: 0;
+	font-size: 20px;
+}
+.vault-image-zoom button {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 8px 16px;
+	border: 1px solid var(--vault-line);
+	background: var(--vault-paper);
+	color: var(--vault-ink);
+	cursor: pointer;
+}
+.vault-image-viewport {
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.vault-image-viewport img {
+	display: block;
+	width: auto;
+	max-width: none;
+	height: auto;
+}
+body:has(.vault-image-zoom[open]) {
+	overflow: hidden;
+}
 .vault-prose h2 {
 	font-size: 25px;
 	line-height: 1.3;

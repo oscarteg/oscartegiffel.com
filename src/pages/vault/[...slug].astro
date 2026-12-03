@@ -132,9 +132,40 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 			)}
 		</main>
 	</div>
+	<dialog class="vault-image-zoom" aria-labelledby="image-zoom-title">
+		<header>
+			<h2 id="image-zoom-title">Full-size image</h2>
+			<form method="dialog"><button autofocus>Close</button></form>
+		</header>
+		<div class="vault-image-viewport" tabindex="0" role="region" aria-label="Full-size image, scroll to explore">
+			<img alt="" />
+		</div>
+	</dialog>
 </Standalone>
 
 <script>
+	const imageDialog = document.querySelector<HTMLDialogElement>(".vault-image-zoom");
+	const zoomedImage = imageDialog?.querySelector<HTMLImageElement>("img");
+	if (imageDialog && zoomedImage) {
+		for (const image of document.querySelectorAll<HTMLImageElement>(".vault-prose img")) {
+			const trigger = document.createElement("button");
+			trigger.type = "button";
+			trigger.className = "vault-image-trigger";
+			trigger.setAttribute("aria-label", `Zoom image: ${image.alt}`);
+			trigger.setAttribute("aria-haspopup", "dialog");
+			image.before(trigger);
+			trigger.append(image);
+			trigger.addEventListener("click", () => {
+				zoomedImage.src = image.currentSrc || image.src;
+				zoomedImage.alt = image.alt;
+				imageDialog.showModal();
+			});
+		}
+		imageDialog.addEventListener("click", (event) => {
+			if (event.target === imageDialog) imageDialog.close();
+		});
+	}
+
 	const menu = document.querySelector<HTMLButtonElement>(".vault-menu");
 	const navigation = document.querySelector<HTMLElement>("#vault-navigation");
 	const search = document.querySelector<HTMLFormElement>(".vault-search");
