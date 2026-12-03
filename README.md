@@ -34,8 +34,11 @@ For local development, point `VAULT_SOURCE_DIR` at an absolute path to
 
 The publication allowlist lives in `src/features/vault/lib/content.ts`.
 It includes topic indexes, typed concept/entity/synthesis/comparison pages,
-and source summaries in the named topics. Journals, logs, raw captures,
-attachments, frontmatter, and repository history are not published. Links to
+and source summaries in the named topics. PNG, JPEG, and WebP files explicitly
+embedded by those documents from the vault's root `_attachments/` directory are
+published inline after format checks, from the same immutable snapshot.
+Journals, logs, raw captures, unreferenced attachments, frontmatter, and repository
+history are not published. Links to
 unpublished notes become plain text. Only titles and topic names are searched.
 Adding a topic to the allowlist makes its eligible documents public.
 

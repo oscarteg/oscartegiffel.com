@@ -1,7 +1,13 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { lstat, readdir, readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { App, Octokit } from "octokit";
-import { isPublishedPath, prepareDocuments, type VaultFile } from "./content";
+import {
+	isPublishedPath,
+	prepareDocuments,
+	referencedImages,
+	type VaultDocument,
+	type VaultFile,
+} from "./content";
 
 const repository = { owner: "oscarteg", repo: "journal-of-everything" };
 const wikiPath = "3-resources/wiki";
@@ -9,6 +15,8 @@ const wikiPath = "3-resources/wiki";
 /** Read one immutable snapshot; the installation token can only read this repository. */
 export async function loadVault() {
 	const files: VaultFile[] = [];
+	const images: Record<string, string> = {};
+	let documents: VaultDocument[];
 	const local = process.env.VAULT_SOURCE_DIR;
 	let revision = "local";
 	if (local) {
@@ -28,6 +36,16 @@ export async function loadVault() {
 					markdown: await readFile(join(local, path), "utf8"),
 				});
 			}
+		}
+		documents = prepareDocuments(files);
+		for (const path of referencedImages(documents)) {
+			const filename = resolve(local, "../..", path);
+			if (
+				!(await lstat(dirname(filename))).isDirectory() ||
+				!(await lstat(filename)).isFile()
+			)
+				throw new Error(`Not a regular vault image: ${path}`);
+			images[path] = imageData(path, await readFile(filename));
 		}
 	} else {
 		const appId = process.env.VAULT_GITHUB_APP_ID;
@@ -56,11 +74,18 @@ export async function loadVault() {
 			});
 			revision = commit.sha;
 			let treeSha = commit.commit.tree.sha;
+			let attachmentsSha: string | undefined;
 			for (const directory of wikiPath.split("/")) {
 				const { data } = await github.rest.git.getTree({
 					...repository,
 					tree_sha: treeSha,
 				});
+				if (data.truncated)
+					throw new Error("GitHub returned an incomplete wiki tree.");
+				if (directory === "3-resources")
+					attachmentsSha = data.tree.find(
+						(entry) => entry.path === "_attachments" && entry.type === "tree",
+					)?.sha;
 				const tree = data.tree.find(
 					(entry) => entry.path === directory && entry.type === "tree",
 				);
@@ -99,9 +124,55 @@ export async function loadVault() {
 					}),
 				);
 			}
+			documents = prepareDocuments(files);
+			const paths = referencedImages(documents);
+			if (paths.size) {
+				if (!attachmentsSha) throw new Error("Missing vault attachments.");
+				const { data: attachments } = await github.rest.git.getTree({
+					...repository,
+					tree_sha: attachmentsSha,
+				});
+				if (attachments.truncated)
+					throw new Error("GitHub returned an incomplete attachment tree.");
+				for (const path of paths) {
+					const entry = attachments.tree.find(
+						(entry) =>
+							`_attachments/${entry.path}` === path &&
+							entry.type === "blob" &&
+							entry.mode === "100644",
+					);
+					if (!entry?.sha)
+						throw new Error(`Missing regular vault image: ${path}`);
+					const { data: blob } = await github.rest.git.getBlob({
+						...repository,
+						file_sha: entry.sha,
+					});
+					if (blob.encoding !== "base64")
+						throw new Error("Unsupported image encoding.");
+					images[path] = imageData(path, Buffer.from(blob.content, "base64"));
+				}
+			}
 		} finally {
 			await github.request("DELETE /installation/token");
 		}
 	}
-	return { revision, documents: prepareDocuments(files) };
+	return { revision, documents, images };
+}
+
+function imageData(path: string, bytes: Buffer) {
+	const extension = path.split(".").at(-1)?.toLowerCase();
+	const mime =
+		extension === "png" &&
+		bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
+			? "image/png"
+			: (extension === "jpg" || extension === "jpeg") &&
+					bytes.subarray(0, 3).toString("hex") === "ffd8ff"
+				? "image/jpeg"
+				: extension === "webp" &&
+						bytes.subarray(0, 4).toString() === "RIFF" &&
+						bytes.subarray(8, 12).toString() === "WEBP"
+					? "image/webp"
+					: undefined;
+	if (!mime) throw new Error(`Invalid raster image: ${path}`);
+	return `data:${mime};base64,${bytes.toString("base64")}`;
 }

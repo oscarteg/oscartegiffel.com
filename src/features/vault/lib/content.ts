@@ -118,6 +118,7 @@ export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
 export function renderDocument(
 	document: VaultDocument,
 	documents: VaultDocument[],
+	images: Record<string, string> = {},
 ) {
 	const markdown = new MarkdownIt({ html: false });
 	const paths = new Map(documents.map((entry) => [entry.path, entry.href]));
@@ -201,12 +202,22 @@ export function renderDocument(
 			}
 		}
 	}
-	markdown.renderer.rules.image = (imageTokens, index) =>
-		markdown.utils.escapeHtml(imageTokens[index]?.content ?? "");
+	markdown.renderer.rules.image = (imageTokens, index) => {
+		const token = imageTokens[index];
+		const alt = markdown.utils.escapeHtml(token?.content ?? "");
+		const path = attachmentPath(
+			document.path,
+			String(token?.attrGet("src") ?? ""),
+		);
+		const source = path ? images[path] : undefined;
+		return source
+			? `<img src="${markdown.utils.escapeHtml(source)}" alt="${alt}" loading="lazy" decoding="async">`
+			: alt;
+	};
 	const html = sanitizeHtml(
 		markdown.renderer.render(tokens, markdown.options, {}),
 		{
-			allowedTags: sanitizeHtml.defaults.allowedTags,
+			allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
 			allowedAttributes: {
 				a: ["href"],
 				h1: ["id"],
@@ -214,8 +225,10 @@ export function renderDocument(
 				h3: ["id"],
 				h4: ["id"],
 				code: ["class"],
+				img: ["src", "alt", "loading", "decoding"],
 			},
 			allowedSchemes: ["https", "http"],
+			allowedSchemesByTag: { img: ["data"] },
 			transformTags: {
 				a: (tagName, attributes) =>
 					attributes.href
@@ -225,4 +238,39 @@ export function renderDocument(
 		},
 	);
 	return { html, headings };
+}
+
+/** Only explicitly embedded raster files in the vault attachment directory are public. */
+export function attachmentPath(documentPath: string, source: string) {
+	if (!source || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(source)) return undefined;
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(source);
+	} catch {
+		return undefined;
+	}
+	const path = posix.normalize(
+		posix.join("3-resources/wiki", posix.dirname(documentPath), decoded),
+	);
+	return /^_attachments\/[^/\\\0]+\.(?:png|jpe?g|webp)$/i.test(path)
+		? path
+		: undefined;
+}
+
+export function referencedImages(documents: VaultDocument[]) {
+	const paths = new Set<string>();
+	const markdown = new MarkdownIt({ html: false });
+	for (const document of documents) {
+		for (const token of markdown.parse(document.markdown, {})) {
+			for (const child of token.children ?? []) {
+				if (child.type !== "image") continue;
+				const path = attachmentPath(
+					document.path,
+					String(child.attrGet("src") ?? ""),
+				);
+				if (path) paths.add(path);
+			}
+		}
+	}
+	return paths;
 }

@@ -99,7 +99,7 @@ describe("public wiki boundary", () => {
 			{
 				path: "ai-engineering/index.md",
 				markdown:
-					"# AI engineering\n\n[[context|Read context]] [[missing]]\n\n[Outside](../../journal.md) [Local](obsidian://private) [Web](https://example.com)\n\n> [!NOTE]\n> Read this.\n\n## A section\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```\n[[context]]\n```\n\n<script>alert(1)</script>\n\n![Photo](private.png)",
+					"# AI engineering\n\n[[context|Read context]] [[missing]]\n\n[Outside](../../journal.md) [Local](obsidian://private) [Web](https://example.com)\n\n> [!NOTE]\n> Read this.\n\n## A section\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```\n[[context]]\n```\n\n<script>alert(1)</script>\n\n![Photo](private.png)\n\n![Remote](https://example.com/tracker.png)\n\n![Outside](../../../private.png)\n\n![Vector](../../../_attachments/private.svg)",
 			},
 			{
 				path: "ai-engineering/pages/context.md",

@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { vault, document } = Astro.props;
-const rendered = document ? renderDocument(document, vault.documents) : undefined;
+const rendered = document ? renderDocument(document, vault.documents, vault.images) : undefined;
 const topics = Object.entries(topicNames).filter(([slug]) =>
 	vault.documents.some((entry) => entry.topic === slug),
 );
