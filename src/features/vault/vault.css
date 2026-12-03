@@ -356,8 +356,8 @@ input {
 }
 .vault-image-viewport img {
 	display: block;
-	width: auto;
-	max-width: none;
+	width: 100%;
+	max-width: 100%;
 	height: auto;
 }
 body:has(.vault-image-zoom[open]) {
