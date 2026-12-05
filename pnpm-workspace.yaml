@@ -1,4 +1,10 @@
+overrides:
+  # 1.21 crashes when Astro exits after native inference (onnxruntime#24579).
+  onnxruntime-node: 1.30.0
+
 allowBuilds:
   cypress: true
   esbuild: true
+  onnxruntime-node: true
+  protobufjs: true
   sharp: true

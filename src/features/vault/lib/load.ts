@@ -12,6 +12,14 @@ import {
 const repository = { owner: "oscarteg", repo: "journal-of-everything" };
 const wikiPath = "3-resources/wiki";
 
+let snapshot: ReturnType<typeof loadVault> | undefined;
+
+/** Pages and the search index must use the same immutable snapshot during a build. */
+export function loadVaultSnapshot() {
+	snapshot ??= loadVault();
+	return snapshot;
+}
+
 /** Read one immutable snapshot; the installation token can only read this repository. */
 export async function loadVault() {
 	const files: VaultFile[] = [];

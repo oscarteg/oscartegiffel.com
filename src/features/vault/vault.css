@@ -110,6 +110,18 @@ input {
 	color: var(--vault-muted);
 	opacity: 1;
 }
+.vault-search #search-help,
+.search-results .search-snippet {
+	color: var(--vault-muted);
+	font-size: 12px;
+	line-height: 1.5;
+	margin: 8px 0 0;
+	overflow-wrap: anywhere;
+}
+.search-results [role="status"] {
+	text-transform: none;
+	letter-spacing: normal;
+}
 .topic-navigation ul,
 .search-results ul,
 .reading-rail ul {

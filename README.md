@@ -39,8 +39,16 @@ embedded by those documents from the vault's root `_attachments/` directory are
 published inline after format checks, from the same immutable snapshot.
 Journals, logs, raw captures, unreferenced attachments, frontmatter, and repository
 history are not published. Links to
-unpublished notes become plain text. Only titles and topic names are searched.
+unpublished notes become plain text.
 Adding a topic to the allowlist makes its eligible documents public.
+
+Search ranks titles and note contents, with excerpts and related results from
+browser-local sentence embeddings. The build indexes only approved documents
+and downloads a pinned MiniLM model plus its matching WASM runtime. These assets
+are served by this site; queries never leave the browser. The first meaning-based
+search downloads about 45 MB, which the browser can cache. Text search remains
+available when inference cannot load. The compact model primarily targets English,
+so exact text matches remain useful for other languages and technical terms.
 
 ## Committing & pushing with jj
 
