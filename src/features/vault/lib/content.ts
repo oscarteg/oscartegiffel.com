@@ -27,8 +27,16 @@ export type VaultDocument = {
 	title: string;
 	kind: string;
 	updated: string;
+	ingested: string;
 	markdown: string;
 };
+
+function publicDate(value: unknown): string {
+	const date = value instanceof Date ? value.toISOString().slice(0, 10) : value;
+	return typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+		? date
+		: "";
+}
 
 /** Only these paths may cross from the private repository into the public site. */
 export function isPublishedPath(path: string): boolean {
@@ -53,7 +61,7 @@ export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
 		const metadata =
 			raw
 				?.split("\n")
-				.filter((line) => /^(type|created|updated):/.test(line))
+				.filter((line) => /^(type|created|updated|ingested):/.test(line))
 				.join("\n") ?? "";
 		const { frontmatter } = parseFrontmatter(`---\n${metadata}\n---`);
 		const content =
@@ -93,7 +101,6 @@ export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
 			.flatMap((token) => token.children ?? [])
 			.map((token) => token.content)
 			.join("");
-		const updated: unknown = frontmatter.updated ?? frontmatter.created;
 		documents.push({
 			path: file.path,
 			topic,
@@ -101,12 +108,8 @@ export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
 			href,
 			title,
 			kind: isIndex ? "Topic" : String(kind),
-			updated:
-				updated instanceof Date
-					? updated.toISOString().slice(0, 10)
-					: typeof updated === "string" && /^\d{4}-\d{2}-\d{2}$/.test(updated)
-						? updated
-						: "",
+			updated: publicDate(frontmatter.updated ?? frontmatter.created),
+			ingested: publicDate(frontmatter.ingested ?? frontmatter.created),
 			markdown: content,
 		});
 	}

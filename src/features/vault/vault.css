@@ -263,6 +263,27 @@ input {
 .collection-arrow {
 	font-size: 22px;
 }
+.vault-log {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--vault-ink);
+}
+.vault-log .collection {
+	grid-template-columns: 110px minmax(0, 1fr) 24px;
+}
+.vault-log h2 {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+	.vault-log .collection {
+		grid-template-columns: minmax(0, 1fr) 24px;
+		gap: 12px;
+	}
+	.vault-log .collection-number {
+		grid-column: 1 / -1;
+	}
+}
 .vault-footnote {
 	margin-top: 40px;
 	display: flex;

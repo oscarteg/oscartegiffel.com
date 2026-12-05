@@ -49,6 +49,33 @@ describe("public wiki boundary", () => {
 		);
 	});
 
+	it("keeps safe consumption dates separate from later source edits", () => {
+		const documents = prepareDocuments(
+			[
+				[
+					"dated",
+					"created: 2026-11-24\ningested: 2026-12-01\nupdated: 2026-12-05",
+				],
+				["older", "created: 2026-11-20\nupdated: 2026-12-05"],
+				["private", "ingested: /Users/oscar/private.md"],
+				["undated", ""],
+			].map(([name, dates]) => ({
+				path: `ai-engineering/sources/${name}.md`,
+				markdown: `---\ntype: source-summary\n${dates}\n---\n# ${name}\n\nA source summary.`,
+			})),
+		);
+		expect(documents.map(({ title, ingested }) => [title, ingested])).toEqual([
+			["dated", "2026-12-01"],
+			["older", "2026-11-20"],
+			["private", ""],
+			["undated", ""],
+		]);
+		expect(documents.find(({ title }) => title === "dated")?.updated).toBe(
+			"2026-12-05",
+		);
+		expect(JSON.stringify(documents)).not.toContain("/Users/");
+	});
+
 	it("publishes only curated documents in approved topics", () => {
 		expect(isPublishedPath("ai-engineering/index.md")).toBe(true);
 		expect(isPublishedPath("ai-engineering/pages/context.md")).toBe(true);

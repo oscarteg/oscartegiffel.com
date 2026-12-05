@@ -8,6 +8,7 @@ export async function getStaticPaths() {
 	const vault = await loadVaultSnapshot();
 	return [
 		{ params: { slug: undefined }, props: { vault, document: undefined } },
+		{ params: { slug: "log" }, props: { vault, document: undefined } },
 		...vault.documents.map((document) => ({
 			params: { slug: document.slug },
 			props: { vault, document },
@@ -16,16 +17,20 @@ export async function getStaticPaths() {
 }
 
 const { vault, document } = Astro.props;
+const isLog = Astro.params.slug === "log";
 const rendered = document ? renderDocument(document, vault.documents, vault.images) : undefined;
 const topics = Object.entries(topicNames).filter(([slug]) =>
 	vault.documents.some((entry) => entry.topic === slug),
 );
 const articles = vault.documents.filter((entry) => entry.kind !== "Topic");
+const sources = articles.filter((entry) => entry.kind === "source-summary").sort(
+	(a, b) => b.ingested.localeCompare(a.ingested) || a.title.localeCompare(b.title),
+);
 const topicArticles = articles.filter((entry) => entry.topic === document?.topic);
 ---
 
 <Standalone
-	title={`${document?.title ?? "The vault"} · Oscar Tegiffel`}
+	title={`${document?.title ?? (isLog ? "Log · The vault" : "The vault")} · Oscar Tegiffel`}
 	description="A public collection of notes on engineering, learning, and life outside the screen."
 >
 	<meta slot="head" name="robots" content="noindex, nofollow" />
@@ -46,9 +51,15 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 					<p class="eyebrow" role="status" aria-live="polite"></p>
 					<ul></ul>
 				</div>
-				<nav class="topic-navigation" aria-label="Wiki topics">
+				<nav class="topic-navigation" aria-label="Vault navigation">
 					<p class="eyebrow">The collection</p>
 					<ul>
+						<li>
+							<a href="/vault/log/" aria-current={isLog ? "page" : undefined} class:list={{ "active-topic": isLog }}>
+								<span>Log</span>
+								<span class="topic-count">{sources.length}</span>
+							</a>
+						</li>
 						{topics.map(([slug, name]) => (
 							<li>
 								<a href={`/vault/${slug}/`} aria-current={document?.slug === slug ? "page" : undefined} class:list={{ "active-topic": document?.topic === slug }}>
@@ -67,11 +78,33 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 			<header class="vault-topline">
 				<nav aria-label="Breadcrumb">
 					<a href="/vault/">The vault</a>
+					{isLog && <><span aria-hidden="true">/</span><span aria-current="page">Log</span></>}
 					{document && <><span aria-hidden="true">/</span><a href={`/vault/${document.topic}/`}>{topicNames[document.topic]}</a></>}
 				</nav>
 				<span class="eyebrow">Notes, connected.</span>
 			</header>
-			{document && rendered ? (
+			{isLog ? (
+				<>
+					<header class="vault-intro">
+						<p class="eyebrow">Collected along the way</p>
+						<h1>Log</h1>
+						<p>Articles, books, videos, and other sources I’ve consumed and added to the vault. Newest first.</p>
+						<div class="collection-meta"><span>{sources.length} sources</span><span>Open an item to read the summary</span></div>
+					</header>
+					<ol class="vault-log" aria-label="Consumed sources">
+						{sources.map((source) => (
+							<li>
+								<a class="collection" href={source.href}>
+									<span class="collection-number">{source.ingested ? <time datetime={source.ingested}>{source.ingested}</time> : "Date not recorded"}</span>
+									<div><h2>{source.title}</h2><p>{topicNames[source.topic]}</p></div>
+									<span class="collection-arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						))}
+					</ol>
+					{sources.length === 0 && <p>No sources have been added yet.</p>}
+				</>
+			) : document && rendered ? (
 				<div class="reading-layout">
 					<article class="vault-article">
 						<header class="article-heading">
