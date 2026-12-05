@@ -7,16 +7,4 @@ wide: true
 ---
 import Uses from "../components/Uses.astro";
 
-My day-to-day, in a nutshell:
-
-```js
-// Pseudocode, not real code:
-let task;
-while ((task = todoList.pop())) {
-  const result = task();
-  const feedback = await Promise.all([review(result), review(result)]);
-  await apply(feedback, result);
-}
-```
-
 <Uses />

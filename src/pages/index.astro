@@ -12,43 +12,28 @@ const posts = await getCollection("blog", filterPosts);
 const recentPosts = posts.sort(sortAsc).slice(0, 5);
 
 const roadmap = [
-	{ title: "Termzig", description: "Building a terminal emulator in Zig." },
-	{
-		title: "OpenGL & Graphics",
-		description: "Exploring WebGL and graphics programming.",
-	},
-	{
-		title: "Data Structures & Algorithms",
-		description: "Getting better at data structures and algorithms.",
-	},
+	"Termzig: a terminal in Zig",
+	"OpenGL & WebGL",
+	"Data structures & algorithms",
 ];
 
-const comingUp = [
-	"C/C++ & Systems",
-	"Assembly",
-	"Operating Systems & Embedded",
-];
-
-/* Three verses from the taste bible, quoted on the home page. The anchors
+/* Three principles from the taste bible. The anchors
    are the slugs rehype gives the `### n:m Title` headings in taste.mdx. */
 const verses = [
 	{
 		ref: "Verse 2:4",
 		href: "/taste#24-code-never-dies-you-have-to-kill-it",
-		title: "Code never dies, you have to kill it",
-		body: "Deletion is a feature. A pull request that removes 1,000 lines of dead code is often more valuable than one that adds 1,000 lines of new features.",
+		title: "Delete dead code",
 	},
 	{
 		ref: "Verse 6:10",
 		href: "/taste#610-duplication-is-cheaper-than-the-wrong-abstraction",
-		title: "Duplication is cheaper than the wrong abstraction",
-		body: "Copy the code. Wait. When the pattern is clear, the right abstraction is obvious.",
+		title: "Wait before abstracting",
 	},
 	{
 		ref: "Verse 6:5",
 		href: "/taste#65-parse-at-the-boundary-dont-validate-inside",
-		title: "Parse at the boundary, don't validate inside",
-		body: "Validate at system boundaries. Once data passes, the rest of the code treats it as fully typed and asks no further questions.",
+		title: "Validate at the boundary",
 	},
 ];
 ---
@@ -68,8 +53,7 @@ const verses = [
         <li class="facts__row"><a href="mailto:hello@oscartegiffel.com">hello@oscartegiffel.com</a></li>
       </ul>
       <div class="hero__copy">
-        <p>I'm a fullstack engineer, freelance since 2023. The paid work is mostly React, TypeScript and Kotlin for large Dutch organisations like DPG Media and KVK: codebases that have been around for a decade and will be around for another one. Off the clock it's Go, Rust, Zig and Swift, a homelab in Terraform, and side projects that solve a real problem for me or my family.</p>
-        <p>I care about keeping the code understandable for whoever works on it next. I'll tell you when a shortcut costs more than it saves.</p>
+        <p>Freelance since 2023. I build software for Dutch organisations and side projects for myself and my family.</p>
       </div>
     </div>
   </section>
@@ -77,11 +61,10 @@ const verses = [
   <section class="section now">
     <div>
       <p class="label label--wide label--accent now__eyebrow">Right now</p>
-      <h2 class="now__title">Helping teams use AI beyond writing code<span class="stop">.</span></h2>
+      <h2 class="now__title">AI beyond writing code<span class="stop">.</span></h2>
     </div>
     <div class="now__copy">
-      <p>Most teams already have AI writing some of their code. Fewer have it anywhere else. On my own projects every change starts as a spec in Linear. An agent turns it into a branch and a pull request, a second agent reviews it, and I read what comes back before anything merges. I built the tooling that makes that work, from the review skills to a Linear agent you can @mention on an issue.</p>
-      <p>I help teams get there: where to let the agent run, where to keep a person in the loop, and how to keep understanding code you didn't type. I do my best work with people who talk plainly. Little ego, no politics, and honest feedback in both directions.</p>
+      <p>I help teams use AI for planning, code and reviews, with people making the calls.</p>
     </div>
   </section>
 
@@ -90,43 +73,27 @@ const verses = [
   <Projects />
 
   <section class="section">
-    <div class="section__head section__head--wide">
-      <h2 class="section__title">Roadmap<span class="stop">.</span></h2>
-      <p class="section__intro">Currently learning / building.</p>
+    <div class="section__head">
+      <h2 class="section__title">Learning<span class="stop">.</span></h2>
+      <a href="https://github.com/oscarteg" target="_blank" rel="noopener noreferrer" class="label label--tight label--body section__action">GitHub ↗</a>
     </div>
 
     <ul class="cells">
       {
-        roadmap.map((item, index) => (
+        roadmap.map((item) => (
           <li class="cell">
-            <p class="label label--tight cell__label">{String(index + 1).padStart(2, "0")}</p>
-            <h3 class="cell__title">{item.title}</h3>
-            <p class="cell__body">{item.description}</p>
+            <h3 class="cell__title">{item}</h3>
           </li>
         ))
       }
     </ul>
 
-    <div class="pipeline">
-      <span class="label pipeline__label">Coming up</span>
-      {
-        comingUp.map((step, index) => (
-          <>
-            {index > 0 && <span class="pipeline__arrow" aria-hidden="true">→</span>}
-            <span class:list={["pipeline__step", index === 0 && "pipeline__step--active"]}>{step}</span>
-          </>
-        ))
-      }
-      <a href="https://github.com/oscarteg" target="_blank" rel="noopener noreferrer" class="label label--tight label--ink pipeline__action">
-        Follow the progress on GitHub ↗
-      </a>
-    </div>
   </section>
 
   <section class="section">
     <div class="section__head">
       <h2 class="section__title">Taste<span class="stop">.</span></h2>
-      <a href="/taste" class="label label--tight label--body section__action">All 34 verses →</a>
+      <a href="/taste" class="label label--tight label--body section__action">All principles →</a>
     </div>
 
     <ul class="cells">
@@ -136,7 +103,6 @@ const verses = [
             <a href={verse.href} class="cell__link">
               <p class="label label--tight label--accent cell__label">{verse.ref}</p>
               <h3 class="cell__title cell__title--verse">{verse.title}</h3>
-              <p class="cell__body cell__body--loose">{verse.body}</p>
             </a>
           </li>
         ))
@@ -248,10 +214,6 @@ const verses = [
 		margin-bottom: 60px;
 	}
 
-	.section__head--wide {
-		grid-template-columns: 1fr 340px;
-	}
-
 	.section__head--tight {
 		margin-bottom: 52px;
 	}
@@ -261,12 +223,6 @@ const verses = [
 		letter-spacing: var(--track-display);
 		color: var(--text-heading);
 		margin: 0;
-	}
-
-	.section__intro {
-		font: var(--type-fine);
-		color: var(--text-muted);
-		margin: 0 0 6px;
 	}
 
 	.section__action {
@@ -311,7 +267,7 @@ const verses = [
 		margin-bottom: 0;
 	}
 
-	/* --- three-up cells (roadmap, taste) --- */
+	/* --- three-up cells (learning, taste) --- */
 	.cells {
 		list-style: none;
 		margin: 0;
@@ -348,55 +304,6 @@ const verses = [
 	}
 
 	.cell__link:hover .cell__title {
-		color: var(--text-meta);
-	}
-
-	.cell__body {
-		font: var(--type-fine);
-		color: var(--text-muted);
-		margin: 6px 0 0;
-	}
-
-	.cell__body--loose {
-		line-height: 1.65;
-		margin-top: 8px;
-	}
-
-	/* --- coming up pipeline --- */
-	.pipeline {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 14px;
-		margin-top: 48px;
-		padding-top: 20px;
-		border-top: var(--border-hairline-w) solid var(--border-hairline);
-	}
-
-	.pipeline__label {
-		font: var(--type-label-sm);
-		letter-spacing: var(--track-label);
-	}
-
-	.pipeline__step {
-		font: var(--type-fine);
-		font-size: 11px;
-		color: var(--text-meta);
-	}
-
-	.pipeline__step--active {
-		color: var(--text-heading);
-	}
-
-	.pipeline__arrow {
-		color: var(--border-strong);
-	}
-
-	.pipeline__action {
-		margin-left: auto;
-	}
-
-	.pipeline__action:hover {
 		color: var(--text-meta);
 	}
 
@@ -444,14 +351,12 @@ const verses = [
 			padding: 56px 0 64px;
 		}
 
-		.section__head,
-		.section__head--wide {
+		.section__head {
 			grid-template-columns: 1fr;
 			gap: 12px;
 			margin-bottom: 36px;
 		}
 
-		.section__intro,
 		.section__action {
 			margin: 0;
 			padding: 0;
@@ -459,11 +364,6 @@ const verses = [
 
 		.cells {
 			grid-template-columns: 1fr;
-		}
-
-		.pipeline__action {
-			margin-left: 0;
-			width: 100%;
 		}
 	}
 </style>

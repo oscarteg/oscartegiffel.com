@@ -2,12 +2,11 @@
 title: The Taste Bible
 description: My personal code taste — the philosophies and preferences that guide how I build software.
 eyebrow: Taste
-edition: "2026-08-06"
+edition: "2026-12-05"
 markdownUrl: /taste.md
 layout: ../layouts/taste.astro
 preface:
-  - This is my code taste, written down. Not rules, a compass. Five chapters, thirty-four verses, each one a position I arrived at by building software and getting it wrong first. Some are borrowed from people smarter than me. Most I learned by getting it wrong.
-  - Taste evolves. What I believed five years ago about testing, abstraction, and "clean" code isn't what I believe now, and I expect the same gap five years from here. So this book is versioned. Each edition is a snapshot of what holds up today, and the revisions record what changed.
+  - How I build software. Learned through practice, revised when experience proves me wrong.
 draftChapters: [6]
 ---
 ## Chapter 1 — Foundation: Communication & Growth
@@ -291,4 +290,30 @@ I don't reach for an abstraction until I see the same shape three times and unde
 
 Copy the code. Wait. When the pattern is clear, the right abstraction is obvious.
 
+## Chapter 7 — AI & Harnesses
+
+### 7:1 Invest in the harness
+
+The harness is the environment around the model: context, tools, permissions, feedback and checks. I treat it as production code. Give the agent the right information, a way to act, and a way to see when it is wrong.
+
+### 7:2 Make important rules executable
+
+Enforce permissions where tools run. Turn repeated corrections into tests and checks with useful failure messages. A reminder in a prompt cannot enforce a boundary.
+
+### 7:3 Define done outside the model
+
+Decide what success looks like before the agent starts. Require evidence from tests and the actual behaviour. “Done” is a claim to verify. Passing checks prove only what they exercised.
+
+### 7:4 Keep people responsible
+
+I own the intent, the trade-offs and what ships. The harness should make actions and failures visible so I can intervene with context. Handing off the typing does not hand off responsibility.
+
+### 7:5 Keep the harness simple
+
+Every extra agent, loop and review stage should earn its place. Compare it with a simpler workflow on real tasks. Remove what stops helping as models improve; keep permissions and verification.
+
+Further reading in my vault: [harnesses](https://oscartegiffel.com/vault/ai-engineering/agent-harnesses/), [evaluation](https://oscartegiffel.com/vault/ai-engineering/agent-evaluation/), [human supervision](https://oscartegiffel.com/vault/ai-engineering/human-supervision/) and [workflow complexity](https://oscartegiffel.com/vault/ai-engineering/workflow-obsolescence/).
+
 ## Revisions
+
+- **2026-12-05** — Added AI & Harnesses. Shortened the preface.

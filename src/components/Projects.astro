@@ -2,13 +2,12 @@
 
 import { siteMetadata } from "../config";
 
-const { projects, projectsIntro } = siteMetadata.content;
+const { projects } = siteMetadata.content;
 ---
 
 <section class="section">
   <div class="section__head">
     <h2 class="section__title">Projects<span class="stop">.</span></h2>
-    <p class="section__intro">{projectsIntro}</p>
   </div>
 
   <div class="projects">
@@ -43,9 +42,6 @@ const { projects, projectsIntro } = siteMetadata.content;
 
 	.section__head {
 		display: grid;
-		grid-template-columns: 1fr 340px;
-		gap: 64px;
-		align-items: end;
 		margin-bottom: 60px;
 	}
 
@@ -54,12 +50,6 @@ const { projects, projectsIntro } = siteMetadata.content;
 		letter-spacing: var(--track-display);
 		color: var(--text-heading);
 		margin: 0;
-	}
-
-	.section__intro {
-		font: var(--type-fine);
-		color: var(--text-muted);
-		margin: 0 0 6px;
 	}
 
 	.projects {
@@ -129,9 +119,6 @@ const { projects, projectsIntro } = siteMetadata.content;
 			margin-bottom: 40px;
 		}
 
-		.section__intro {
-			margin: 0;
-		}
 	}
 
 	@media (max-width: 640px) {

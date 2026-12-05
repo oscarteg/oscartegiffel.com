@@ -34,17 +34,7 @@ export const siteMetadata = {
 				via: "Freelance",
 				url: "https://www.dpgmedia.nl",
 				description:
-					"Started on the Publishing Services team. These days teams across the company ask me for a second opinion on code and architecture.",
-				highlights: [
-					{
-						title: "Legacy migration",
-						body: "led the move from plain JavaScript to React for article pages and embeds.",
-					},
-					{
-						title: "Code review",
-						body: "review every change to the shared React and UI repositories.",
-					},
-				],
+					"React migration, shared UI and code reviews across teams.",
 				stack: ["React", "Next.js", "TypeScript", "Kotlin"],
 			},
 			{
@@ -53,9 +43,7 @@ export const siteMetadata = {
 				company: "Polariks",
 				via: "via HeadFWD",
 				url: "https://polariks.com",
-				description:
-					"Frontend and BFF for a greenhouse data platform. Most of the work was getting GraphQL and caching to cope with large datasets.",
-				highlights: [],
+				description: "Frontend and GraphQL for a greenhouse data platform.",
 				stack: ["React", "TypeScript", "GraphQL", "NestJS"],
 			},
 			{
@@ -64,13 +52,10 @@ export const siteMetadata = {
 				company: "KVK",
 				via: "via HeadFWD",
 				url: "https://www.kvk.nl",
-				description:
-					"Led the frontend of seven government services every Dutch business uses. Introduced DDD boundaries and started the split into micro-frontends.",
-				highlights: [],
+				description: "Led frontend development for seven government services.",
 				stack: ["React", "TypeScript", "Redux", "xState"],
 			},
 		],
-		projectsIntro: "Things I'm building for myself or my family.",
 		projects: [
 			{
 				name: "JustWhisk",
@@ -79,8 +64,7 @@ export const siteMetadata = {
 					"/images/projects/justwhisk.webp",
 					"/images/projects/justwhisk-2.webp",
 				],
-				description:
-					"Online recipes are buried under blog stories and grandma's are on paper. One place for both.",
+				description: "Online recipes and family favourites, in one place.",
 				stack: ["TanStack Start", "React", "Convex", "TypeScript"],
 				url: "https://justwhisk.com",
 			},
@@ -91,8 +75,7 @@ export const siteMetadata = {
 					"/images/projects/blackjacklearner.webp",
 					"/images/projects/blackjacklearner-2.webp",
 				],
-				description:
-					"A practice tool for learning basic strategy and card counting.",
+				description: "Practise basic strategy and card counting.",
 				stack: ["SolidJS", "TypeScript"],
 				url: "https://blackjack.oscartegiffel.com/",
 			},
@@ -133,8 +116,7 @@ export const uses: UseCategory[] = [
 		items: [
 			{
 				name: "tmux + Neovim",
-				description:
-					"A simple combination of tmux with Neovim gives me the sweet spot to configure it specifically to my needs. How this all works can be found in my dotfiles.",
+				description: "My setup and dotfiles.",
 				href: "https://github.com/oscarteg/dotfiles",
 			},
 		],
@@ -167,13 +149,11 @@ export const uses: UseCategory[] = [
 		items: [
 			{
 				name: "Things",
-				description:
-					"A simple Getting Things Done workflow. Every single task and thought goes into a bucket, and every week I review all of them. I don't do everything at once, but I never forget what needs to be done.",
+				description: "Task capture and weekly reviews.",
 			},
 			{
 				name: "Day One",
-				description:
-					"Every morning and evening I reflect on my goals and write it down.",
+				description: "Morning and evening journal.",
 			},
 		],
 	},
@@ -182,13 +162,11 @@ export const uses: UseCategory[] = [
 		items: [
 			{
 				name: "Anki",
-				description:
-					"Stamping knowledge into my brain. Useful for learning a new language.",
+				description: "Flashcards for language learning.",
 			},
 			{
 				name: "Obsidian",
-				description:
-					"Note taking. No overengineering with the Zettelkasten method anymore.",
+				description: "Notes.",
 			},
 			{ name: "Habitify", description: "Building new skills." },
 		],

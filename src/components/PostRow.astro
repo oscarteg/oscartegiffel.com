@@ -1,8 +1,8 @@
 ---
 
 /**
- * One post in a list. Two voices: `stacked` (date over title, blurb right —
- * the homepage) and `inline` (date, title, blurb on one baseline — the
+ * One post in a list. Two voices: `stacked` (date over title —
+ * the homepage) and `inline` (date and title on one baseline — the
  * writing index). Both end on a hairline.
  */
 import dayjs from "dayjs";
@@ -32,14 +32,6 @@ const date = dayjs(post.data.publishDate);
       </span>
     )}
   </span>
-  {
-    post.data.description && (
-      <span class="row__blurb">
-        {variant === "stacked" && <span class="row__arrow" aria-hidden="true">→</span>}
-        {post.data.description}
-      </span>
-    )
-  }
 </a>
 
 <style>
@@ -65,18 +57,12 @@ const date = dayjs(post.data.publishDate);
 		vertical-align: middle;
 	}
 
-	.row__blurb {
-		font: var(--type-fine);
-		color: var(--text-muted);
-		max-width: 44ch;
-	}
-
-	/* --- stacked: date above the title, blurb bottom-right --- */
+	/* --- stacked: date above the title --- */
 	.row--stacked {
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas:
-			"date blurb"
-			"title blurb";
+			"date"
+			"title";
 		align-items: end;
 		padding-bottom: 16px;
 		margin-bottom: 24px;
@@ -101,21 +87,9 @@ const date = dayjs(post.data.publishDate);
 		letter-spacing: var(--track-entry);
 	}
 
-	.row--stacked .row__blurb {
-		grid-area: blurb;
-		display: flex;
-		gap: 10px;
-		align-items: baseline;
-		padding-bottom: 2px;
-	}
-
-	.row__arrow {
-		color: var(--text-meta);
-	}
-
 	/* --- inline: a ledger row --- */
 	.row--inline {
-		grid-template-columns: 110px minmax(0, 1fr) auto;
+		grid-template-columns: 110px minmax(0, 1fr);
 		align-items: baseline;
 		padding: 20px 0;
 		border-bottom-color: var(--border-soft);
@@ -133,22 +107,10 @@ const date = dayjs(post.data.publishDate);
 		letter-spacing: var(--track-entry);
 	}
 
-	.row--inline .row__blurb {
-		text-align: right;
-	}
-
 	@media (max-width: 760px) {
 		.row--stacked {
 			grid-template-columns: 1fr;
-			grid-template-areas:
-				"date"
-				"title"
-				"blurb";
 			gap: 0;
-		}
-
-		.row--stacked .row__blurb {
-			margin-top: 8px;
 		}
 
 		.row--inline {
@@ -156,8 +118,5 @@ const date = dayjs(post.data.publishDate);
 			gap: 4px;
 		}
 
-		.row--inline .row__blurb {
-			text-align: left;
-		}
 	}
 </style>
