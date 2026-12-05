@@ -1,11 +1,11 @@
 ---
 import Standalone from "../../layouts/standalone.astro";
 import { renderDocument, topicNames } from "../../features/vault/lib/content";
-import { loadVault } from "../../features/vault/lib/load";
+import { loadVaultSnapshot } from "../../features/vault/lib/load";
 import "../../features/vault/vault.css";
 
 export async function getStaticPaths() {
-	const vault = await loadVault();
+	const vault = await loadVaultSnapshot();
 	return [
 		{ params: { slug: undefined }, props: { vault, document: undefined } },
 		...vault.documents.map((document) => ({
@@ -39,17 +39,12 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 			<div id="vault-navigation">
 				<form class="vault-search" role="search" hidden>
 					<label for="vault-query">Find a note</label>
-					<input id="vault-query" type="search" placeholder="Search titles…" autocomplete="off" />
+					<input id="vault-query" type="search" placeholder="Search notes and ideas…" autocomplete="off" aria-describedby="search-help" />
+					<p id="search-help">Search the text or describe an idea.</p>
 				</form>
 				<div class="search-results" hidden>
 					<p class="eyebrow" role="status" aria-live="polite"></p>
-					<ul>
-						{articles.map((entry) => (
-							<li data-search-title={`${entry.title} ${topicNames[entry.topic]}`.toLowerCase()}>
-								<a href={entry.href}>{entry.title}<small>{topicNames[entry.topic]}</small></a>
-							</li>
-						))}
-					</ul>
+					<ul></ul>
 				</div>
 				<nav class="topic-navigation" aria-label="Wiki topics">
 					<p class="eyebrow">The collection</p>
@@ -144,6 +139,7 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 </Standalone>
 
 <script>
+	import { setupVaultSearch } from "../../features/vault/search";
 	const imageDialog = document.querySelector<HTMLDialogElement>(".vault-image-zoom");
 	const zoomedImage = imageDialog?.querySelector<HTMLImageElement>("img");
 	if (imageDialog && zoomedImage) {
@@ -197,16 +193,6 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 			}
 		});
 		search.addEventListener("submit", (event) => event.preventDefault());
-		input.addEventListener("input", () => {
-			const query = input.value.trim().toLowerCase();
-			results.hidden = !query;
-			topics.hidden = Boolean(query);
-			let count = 0;
-			for (const item of results.querySelectorAll<HTMLElement>("[data-search-title]")) {
-				item.hidden = !item.dataset.searchTitle?.includes(query);
-				if (!item.hidden) count++;
-			}
-			status.textContent = count ? `${count} ${count === 1 ? "note" : "notes"} found` : "No notes found. Try another title.";
-		});
+		setupVaultSearch(input, results, topics);
 	}
 </script>
