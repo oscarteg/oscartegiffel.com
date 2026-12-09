@@ -159,7 +159,7 @@ function tree(card: OgCard): Node {
 							{ marginBottom: 28, display: "flex" },
 							label("FREELANCE · SENIOR FULLSTACK ENGINEER", faint),
 						),
-						headline("Finding meaning in code, life and humans", 76, ink, 1000),
+						headline("poepie, life and humans", 76, ink, 1000),
 					],
 				),
 				footer("OSCARTEGIFFEL.COM", "AMERSFOORT · WORLDWIDE", muted, rule),

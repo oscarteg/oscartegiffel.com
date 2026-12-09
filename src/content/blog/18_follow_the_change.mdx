@@ -1,0 +1,24 @@
+---
+title: "Follow the change"
+tags: [architecture, software development]
+publishDate: 2026-12-14
+description: "A small feature request can tell you more about your architecture than a diagram can."
+draft: true
+toc: false
+---
+
+- The smallest request you remember that turned into a surprisingly large diff
+- Where you expected to make the change, in one line
+
+## What else had to change?
+
+- Trace the diff from the first edit to the first file you didn't expect to open
+- The exact rule or assumption that file shared with the first one
+- What would have broken if you'd missed it
+
+## The next request
+
+- A second request that took the same route through the code
+- Which edits belonged together and which were just keeping two places in sync
+- One boundary you'd move, then replay the original request against it
+- Closing pullquote: the question you now ask when a small change spreads
