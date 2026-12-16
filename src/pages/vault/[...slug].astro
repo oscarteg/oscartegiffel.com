@@ -43,8 +43,8 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 			</div>
 			<div id="vault-navigation">
 				<form class="vault-search" role="search" hidden>
-					<label for="vault-query">Find a note</label>
-					<input id="vault-query" type="search" placeholder="Search notes and ideas…" autocomplete="off" aria-describedby="search-help" />
+					<label for="vault-query">Find a note <kbd aria-hidden="true">Ctrl K</kbd></label>
+					<input id="vault-query" type="search" aria-keyshortcuts="Meta+K Control+K" placeholder="Search notes and ideas…" autocomplete="off" aria-describedby="search-help" />
 					<p id="search-help">Search the text or describe an idea.</p>
 				</form>
 				<div class="search-results" hidden>
@@ -211,17 +211,32 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 		search.hidden = false;
 		updateMenu();
 		mobile.addEventListener("change", updateMenu);
-		menu.addEventListener("click", () => {
-			const open = menu.getAttribute("aria-expanded") !== "true";
+		const setMenuOpen = (open: boolean) => {
 			menu.setAttribute("aria-expanded", String(open));
 			menu.textContent = open ? "Close" : "Browse";
 			updateMenu();
+		};
+		menu.addEventListener("click", () => setMenuOpen(menu.getAttribute("aria-expanded") !== "true"));
+
+		const shortcut = search.querySelector("kbd");
+		if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform)) {
+			shortcut.textContent = "⌘ K";
+		}
+		document.addEventListener("keydown", (event) => {
+			if (
+				event.defaultPrevented || event.isComposing || imageDialog?.open ||
+				event.altKey || event.shiftKey || event.metaKey === event.ctrlKey ||
+				event.key.toLowerCase() !== "k"
+			) return;
+
+			event.preventDefault();
+			if (navigation.hidden) setMenuOpen(true);
+			input.focus();
+			input.select();
 		});
 		navigation.addEventListener("keydown", (event) => {
 			if (event.key === "Escape" && mobile.matches) {
-				menu.setAttribute("aria-expanded", "false");
-				menu.textContent = "Browse";
-				updateMenu();
+				setMenuOpen(false);
 				menu.focus();
 			}
 		});

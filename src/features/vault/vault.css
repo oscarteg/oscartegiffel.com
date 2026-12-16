@@ -92,9 +92,17 @@ input {
 	margin-bottom: 32px;
 }
 .vault-search label {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 	font-size: 12px;
 	margin-bottom: 8px;
+}
+.vault-search kbd {
+	color: var(--vault-muted);
+	font:
+		11px "Nordwand Mono",
+		monospace;
 }
 .vault-search input {
 	width: 100%;
