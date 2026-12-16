@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { searchDocuments } from "./build-search";
 import { prepareDocuments } from "./content";
-import { type SearchDocument, searchNotes } from "./search";
+import {
+	matchingWords,
+	type SearchDocument,
+	searchNotes,
+	searchTerms,
+} from "./search";
 
 describe("public vault search", () => {
 	it("keeps meaningful partial matches above incidental words in a natural-language query", () => {
@@ -97,4 +102,27 @@ describe("public vault search", () => {
 			),
 		).toEqual(["History"]);
 	});
+});
+
+it("highlights full matching words without changing accents, casing or markup-like text", () => {
+	const text = "<Café> CAFÉS decaf and résumé";
+	const ranges = matchingWords(text, searchTerms("cafe and resu"));
+	expect(
+		Array.from(ranges, ({ start, end }) => text.slice(start, end)),
+	).toEqual(["Café", "CAFÉS", "résumé"]);
+});
+
+it("filters both lexical and semantic results by topic before limiting the list", () => {
+	const docs = Array.from({ length: 14 }, (_, index) => ({
+		title: "Errors",
+		href: `/vault/${index}`,
+		topic: index === 13 ? "TypeScript" : "AI",
+		passages: [{ text: "Avoid mistakes", vector: [1, 0] }],
+	}));
+	for (const results of [
+		searchNotes(docs, "err", undefined, "TypeScript"),
+		searchNotes(docs, "debugging", [1, 0], "TypeScript"),
+	]) {
+		expect(results.map((result) => result.href)).toEqual(["/vault/13"]);
+	}
 });

@@ -104,6 +104,7 @@ input {
 		11px "Nordwand Mono",
 		monospace;
 }
+.vault-search select,
 .vault-search input {
 	width: 100%;
 	min-height: 42px;
@@ -113,6 +114,73 @@ input {
 	color: var(--vault-ink);
 	background: transparent;
 	font-size: 13px;
+}
+.vault-search select {
+	margin-top: 8px;
+	font-family: inherit;
+	cursor: pointer;
+}
+.search-results mark {
+	background: #f0d7a6;
+	color: var(--vault-ink);
+}
+.recent-searches {
+	margin-bottom: 28px;
+}
+.recent-searches header,
+.related-notes a {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+.recent-searches button {
+	border: 0;
+	padding: 7px 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	text-align: left;
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+.recent-searches :where(header) button,
+.recent-searches small,
+.related-notes small {
+	color: var(--vault-muted);
+	font-size: 11px;
+}
+.recent-searches small {
+	display: block;
+	margin-top: 3px;
+}
+.recent-searches button:hover,
+.related-notes :where(a:hover) span,
+.search-results :where(a:hover) span {
+	text-decoration: underline;
+}
+.recent-searches ul,
+.related-notes ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.related-notes {
+	margin-top: 48px;
+	border-top: 1px solid var(--vault-line);
+	padding-top: 16px;
+}
+.related-notes a {
+	border-bottom: 1px solid var(--vault-line);
+	padding: 14px 0;
+	font-size: 15px;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.related-notes small {
+	flex-shrink: 0;
+	max-width: 40%;
+	text-align: right;
 }
 .vault-search input::placeholder {
 	color: var(--vault-muted);

@@ -33,20 +33,34 @@ function words(text: string) {
 	);
 }
 
+export function searchTerms(query: string) {
+	const queryWords = words(query);
+	const meaningfulWords = queryWords.filter((word) => !stopWords.has(word));
+	return [...new Set(meaningfulWords.length ? meaningfulWords : queryWords)];
+}
+
+/** Keep original spelling and offsets when matching normalized word prefixes. */
+export function* matchingWords(text: string, terms: string[]) {
+	for (const match of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu)) {
+		const word = words(match[0])[0];
+		if (word && terms.some((term) => word.startsWith(term))) {
+			yield { start: match.index, end: match.index + match[0].length };
+		}
+	}
+}
+
 /** Rank passages, then keep the strongest match per note. Query vectors are L2-normalized. */
 export function searchNotes(
 	documents: SearchDocument[],
 	query: string,
 	queryVector?: number[],
+	topic = "",
 ): SearchResult[] {
-	const queryWords = words(query);
-	const meaningfulWords = queryWords.filter((word) => !stopWords.has(word));
-	const terms = [
-		...new Set(meaningfulWords.length ? meaningfulWords : queryWords),
-	];
+	const terms = searchTerms(query);
 	if (!terms.length) return [];
 	const results: SearchResult[] = [];
 	for (const document of documents) {
+		if (topic && document.topic !== topic) continue;
 		const titleWords = words(`${document.title} ${document.topic}`);
 		let best: SearchResult | undefined;
 		for (const passage of document.passages) {
@@ -81,7 +95,8 @@ export function searchNotes(
 				(exact ? 1 : 0) +
 				Math.max(0, similarity);
 			if (!best || score > best.score) {
-				const match = passage.text.toLowerCase().indexOf(terms[0] ?? "");
+				const match =
+					matchingWords(passage.text, terms).next().value?.start ?? 0;
 				const start = Math.max(0, match - 60);
 				const snippet = passage.text.slice(start, start + 220);
 				best = {

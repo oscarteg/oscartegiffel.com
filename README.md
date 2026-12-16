@@ -42,6 +42,12 @@ history are not published. Links to
 unpublished notes become plain text.
 Adding a topic to the allowlist makes its eligible documents public.
 
+Use ⌘K or Ctrl+K to focus search. Choose a topic to browse its notes or
+narrow a query. Pressing Enter or opening a result saves the query and topic
+in this browser. The five most recent searches appear when the query and
+topic are empty. Clear removes the saved history. Related notes are computed
+at build time from published links, shared references and title words.
+
 Search ranks titles and note contents, with excerpts and related results from
 browser-local sentence embeddings. The build indexes only approved documents
 and downloads a pinned MiniLM model plus its matching WASM runtime. These assets

@@ -1,24 +1,29 @@
 ---
 import Standalone from "../../layouts/standalone.astro";
 import { renderDocument, topicNames } from "../../features/vault/lib/content";
+import { relatedNotes } from "../../features/vault/lib/related";
 import { loadVaultSnapshot } from "../../features/vault/lib/load";
 import "../../features/vault/vault.css";
 
 export async function getStaticPaths() {
 	const vault = await loadVaultSnapshot();
+	const pages = vault.documents.map((document) => ({
+		document,
+		rendered: renderDocument(document, vault.documents, vault.images),
+	}));
+	const notes = pages.filter(({ document }) => document.kind !== "Topic");
 	return [
-		{ params: { slug: undefined }, props: { vault, document: undefined } },
-		{ params: { slug: "log" }, props: { vault, document: undefined } },
-		...vault.documents.map((document) => ({
-			params: { slug: document.slug },
-			props: { vault, document },
+		{ params: { slug: undefined }, props: { vault } },
+		{ params: { slug: "log" }, props: { vault } },
+		...pages.map((page) => ({
+			params: { slug: page.document.slug },
+			props: { vault, ...page, related: relatedNotes(page, notes) },
 		})),
 	];
 }
 
-const { vault, document } = Astro.props;
+const { vault, document, rendered, related } = Astro.props;
 const isLog = Astro.params.slug === "log";
-const rendered = document ? renderDocument(document, vault.documents, vault.images) : undefined;
 const topics = Object.entries(topicNames).filter(([slug]) =>
 	vault.documents.some((entry) => entry.topic === slug),
 );
@@ -26,7 +31,10 @@ const articles = vault.documents.filter((entry) => entry.kind !== "Topic");
 const sources = articles.filter((entry) => entry.kind === "source-summary").sort(
 	(a, b) => b.ingested.localeCompare(a.ingested) || a.title.localeCompare(b.title),
 );
-const topicArticles = articles.filter((entry) => entry.topic === document?.topic);
+const moreInTopic = articles.filter((entry) =>
+	entry.topic === document?.topic && entry.href !== document?.href &&
+	entry.kind !== "source-summary" && !related?.some((note) => note.href === entry.href),
+).slice(0, 6);
 ---
 
 <Standalone
@@ -45,8 +53,16 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 				<form class="vault-search" role="search" hidden>
 					<label for="vault-query">Find a note <kbd aria-hidden="true">Ctrl K</kbd></label>
 					<input id="vault-query" type="search" aria-keyshortcuts="Meta+K Control+K" placeholder="Search notes and ideas…" autocomplete="off" aria-describedby="search-help" />
+					<select id="vault-topic" aria-label="Filter by topic">
+						<option value="">All topics</option>
+						{topics.map(([, name]) => <option value={name}>{name}</option>)}
+					</select>
 					<p id="search-help">Search the text or describe an idea.</p>
 				</form>
+				<section class="recent-searches" aria-label="Recent searches" hidden>
+					<header><span class="eyebrow">Recent searches</span><button type="button" aria-label="Clear recent searches">Clear</button></header>
+					<ul></ul>
+				</section>
 				<div class="search-results" hidden>
 					<p class="eyebrow" role="status" aria-live="polite"></p>
 					<ul></ul>
@@ -112,6 +128,17 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 							<h1>{document.title}</h1>
 						</header>
 						<div class="vault-prose" set:html={rendered.html} />
+						{related && related.length > 0 && (
+							<nav class="related-notes" aria-labelledby="related-title">
+								<h2 id="related-title" class="eyebrow">Related notes</h2>
+								<ul>{related.map((note) => (
+									<li><a href={note.href}>
+										<span>{note.title}</span>
+										<small>{topicNames[note.topic]}</small>
+									</a></li>
+								))}</ul>
+							</nav>
+						)}
 						<footer class="article-footer">
 							<a href={`/vault/${document.topic}/`}>All {topicNames[document.topic]} notes</a>
 							<a href="#reading">Back to top ↑</a>
@@ -124,10 +151,10 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 								<ul>{rendered.headings.map((heading) => <li><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ul>
 							</nav>
 						)}
-						{document.kind !== "Topic" && (
+						{document.kind !== "Topic" && moreInTopic.length > 0 && (
 							<nav aria-label="More in this topic">
 								<p class="eyebrow">In this collection</p>
-								<ul>{topicArticles.filter((entry) => entry.href !== document.href && entry.kind !== "source-summary").slice(0, 6).map((entry) => <li><a href={entry.href}>{entry.title}</a></li>)}</ul>
+								<ul>{moreInTopic.map((entry) => <li><a href={entry.href}>{entry.title}</a></li>)}</ul>
 							</nav>
 						)}
 					</aside>
@@ -199,10 +226,12 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 	const navigation = document.querySelector<HTMLElement>("#vault-navigation");
 	const search = document.querySelector<HTMLFormElement>(".vault-search");
 	const input = document.querySelector<HTMLInputElement>("#vault-query");
+	const filter = document.querySelector<HTMLSelectElement>("#vault-topic");
+	const recent = document.querySelector<HTMLElement>(".recent-searches");
 	const results = document.querySelector<HTMLElement>(".search-results");
 	const topics = document.querySelector<HTMLElement>(".topic-navigation");
 	const status = results?.querySelector<HTMLElement>("[role=status]");
-	if (menu && navigation && search && input && results && topics && status) {
+	if (menu && navigation && search && input && filter && recent && results && topics && status) {
 		const mobile = window.matchMedia("(max-width: 760px)");
 		const updateMenu = () => {
 			navigation.hidden = mobile.matches && menu.getAttribute("aria-expanded") !== "true";
@@ -240,7 +269,6 @@ const topicArticles = articles.filter((entry) => entry.topic === document?.topic
 				menu.focus();
 			}
 		});
-		search.addEventListener("submit", (event) => event.preventDefault());
-		setupVaultSearch(input, results, topics);
+		setupVaultSearch(input, results, topics, filter, recent);
 	}
 </script>

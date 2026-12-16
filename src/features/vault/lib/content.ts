@@ -157,6 +157,7 @@ export function renderDocument(
 		return true;
 	});
 
+	const linkedNotes = new Set<string>();
 	const headings: { id: string; text: string }[] = [];
 	const ids = new Map<string, number>();
 	const tokens = markdown.parse(document.markdown, {});
@@ -189,7 +190,10 @@ export function renderDocument(
 				if (child.type !== "link_open") continue;
 				const href = String(child.attrGet("href") ?? "");
 				if (/^https?:\/\//i.test(href) || href.startsWith("#")) continue;
-				if (documents.some((entry) => entry.href === href)) continue;
+				if (documents.some((entry) => entry.href === href)) {
+					linkedNotes.add(href);
+					continue;
+				}
 				const [relative, hash] = href.split("#");
 				const target = relative
 					? paths.get(
@@ -198,6 +202,7 @@ export function renderDocument(
 							),
 						)
 					: undefined;
+				if (target) linkedNotes.add(target);
 				child.attrSet(
 					"href",
 					target ? `${target}${hash ? `#${hash}` : ""}` : "",
@@ -240,7 +245,7 @@ export function renderDocument(
 			},
 		},
 	);
-	return { html, headings };
+	return { html, headings, linkedNotes };
 }
 
 /** Only explicitly embedded raster files in the vault attachment directory are public. */
