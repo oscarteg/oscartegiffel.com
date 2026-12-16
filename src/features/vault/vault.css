@@ -139,6 +139,11 @@ mark[data-search] {
 	background: #f0d7a6;
 	color: var(--vault-ink);
 }
+@media (forced-colors: active) {
+	mark[data-search] {
+		outline: 1px solid Highlight;
+	}
+}
 .recent-searches {
 	margin-bottom: 28px;
 }
