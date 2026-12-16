@@ -58,6 +58,7 @@ const moreInTopic = articles.filter((entry) =>
 						{topics.map(([, name]) => <option value={name}>{name}</option>)}
 					</select>
 					<p id="search-help">Search the text or describe an idea.</p>
+					<button type="button" class="clear-search" hidden>Clear search</button>
 				</form>
 				<section class="recent-searches" aria-label="Recent searches" hidden>
 					<header><span class="eyebrow">Recent searches</span><button type="button" aria-label="Clear recent searches">Clear</button></header>

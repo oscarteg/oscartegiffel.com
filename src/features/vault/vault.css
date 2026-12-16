@@ -120,7 +120,22 @@ input {
 	font-family: inherit;
 	cursor: pointer;
 }
-.search-results mark {
+.clear-search {
+	background: transparent;
+	border: 0;
+	padding: 8px 0;
+	color: var(--vault-accent);
+	font-size: 12px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.search-results [aria-current="page"] {
+	box-shadow:
+		-8px 0 var(--vault-paper),
+		-11px 0 var(--vault-accent);
+}
+mark[data-search] {
 	background: #f0d7a6;
 	color: var(--vault-ink);
 }

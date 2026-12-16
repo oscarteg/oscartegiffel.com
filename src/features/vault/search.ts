@@ -7,15 +7,43 @@ import {
 	searchTerms,
 } from "./lib/search";
 
-function highlight(element: HTMLElement, text: string, terms: string[]) {
+function highlight(
+	element: HTMLElement | DocumentFragment,
+	text: string,
+	terms: string[],
+) {
 	let offset = 0;
 	for (const { start, end } of matchingWords(text, terms)) {
 		const mark = document.createElement("mark");
+		mark.dataset.search = "";
 		mark.textContent = text.slice(start, end);
 		element.append(text.slice(offset, start), mark);
 		offset = end;
 	}
 	element.append(text.slice(offset));
+}
+
+function highlightNote(terms: string[]) {
+	for (const root of document.querySelectorAll(
+		".article-heading h1, .vault-prose",
+	)) {
+		for (const mark of root.querySelectorAll("mark[data-search]")) {
+			mark.replaceWith(document.createTextNode(mark.textContent ?? ""));
+		}
+		root.normalize();
+		if (!terms.length) continue;
+
+		// Traverse first so inserted marks are never visited by the walker.
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		const nodes: Node[] = [];
+		while (walker.nextNode()) nodes.push(walker.currentNode);
+		for (const node of nodes) {
+			const fragment = document.createDocumentFragment();
+			highlight(fragment, node.textContent ?? "", terms);
+			if (fragment.childElementCount)
+				node.parentNode?.replaceChild(fragment, node);
+		}
+	}
 }
 
 export function setupVaultSearch(
@@ -28,11 +56,14 @@ export function setupVaultSearch(
 	const status = results.querySelector<HTMLElement>("[role=status]");
 	const list = results.querySelector("ul");
 	if (!status || !list) return;
-	const history = setupHistory(recent, input, filter);
+	const recentSearches = setupHistory(recent, input, filter);
 	input.form?.addEventListener("submit", (event) => {
 		event.preventDefault();
-		history.remember();
+		recentSearches.remember();
 	});
+	const clear = input.form?.querySelector<HTMLButtonElement>(".clear-search");
+	const sidebar = input.closest<HTMLElement>(".vault-sidebar");
+	let restoreScroll = 0;
 	let index: Promise<SearchIndex> | undefined;
 	let worker: Worker | undefined;
 	let unavailable = false;
@@ -42,12 +73,23 @@ export function setupVaultSearch(
 
 	function render(found: SearchResult[], suffix: string) {
 		if (!list || !status) return;
+		const scroll = restoreScroll || sidebar?.scrollTop;
 		const terms = searchTerms(input.value);
+		const params = new URLSearchParams({
+			search: input.value.trim(),
+			topic: filter.value,
+		});
 		list.replaceChildren(
 			...found.map((result) => {
 				const item = document.createElement("li");
 				const link = document.createElement("a");
 				link.href = result.href;
+				if (link.pathname === location.pathname) {
+					link.setAttribute("aria-current", "page");
+					link.hash = "reading";
+				} else {
+					link.hash = params.toString();
+				}
 				const title = document.createElement("span");
 				highlight(title, result.title, terms);
 				const topic = document.createElement("small");
@@ -59,12 +101,23 @@ export function setupVaultSearch(
 					highlight(snippet, result.snippet, terms);
 					link.append(snippet);
 				}
-				link.addEventListener("click", history.remember);
+				link.addEventListener("click", () => {
+					recentSearches.remember();
+					const scroll = sidebar?.scrollTop ?? 0;
+					saveSearch(scroll);
+					if (scroll && link.pathname !== location.pathname) {
+						link.hash = `${params}&scroll=${scroll}`;
+					}
+				});
 				item.append(link);
 				return item;
 			}),
 		);
 		status.textContent = `${found.length ? `${found.length} ${found.length === 1 ? "note" : "notes"} found.` : "No matching notes."} ${suffix}`;
+		if (sidebar && scroll) {
+			sidebar.scrollTop = scroll;
+			if (sidebar.scrollTop === scroll) restoreScroll = 0;
+		}
 	}
 
 	async function search(query: string, id: number) {
@@ -151,22 +204,64 @@ export function setupVaultSearch(
 		}
 	}
 
-	const updateSearch = () => {
+	function saveSearch(scroll: number) {
+		const vaultSearch = { query: input.value, topic: filter.value, scroll };
+		history.replaceState({ ...history.state, vaultSearch }, "");
+	}
+
+	const updateSearch = (scroll = 0) => {
+		restoreScroll = scroll;
 		const query = input.value.trim();
 		const id = ++generation;
 		clearTimeout(timer);
 		const active = Boolean(query || filter.value);
-		history.updateVisibility();
+		if (clear) clear.hidden = !active;
+		if (!query) highlightNote([]);
+		if (!active) saveSearch(0);
+		recentSearches.updateVisibility();
 		results.hidden = !active;
 		topics.hidden = active;
 		list.replaceChildren();
 		status.textContent = active ? "Searching notes…" : "";
 		matches = [];
-		if (active) timer = setTimeout(() => search(query, id), 200);
+		if (active)
+			timer = setTimeout(() => {
+				saveSearch(scroll);
+				if (query) highlightNote(searchTerms(query));
+				search(query, id);
+			}, 200);
 	};
-	input.addEventListener("input", updateSearch);
-	filter.addEventListener("change", updateSearch);
-	window.addEventListener("pageshow", updateSearch);
+	input.addEventListener("input", () => updateSearch());
+	filter.addEventListener("change", () => updateSearch());
+	clear?.addEventListener("click", () => {
+		input.value = "";
+		filter.value = "";
+		updateSearch();
+		input.focus();
+	});
+
+	// Fragments carry the search across static pages without sending it to the server.
+	function restoreSearch() {
+		const params = location.hash.startsWith("#search=")
+			? new URLSearchParams(location.hash.slice(1))
+			: null;
+		const saved = history.state?.vaultSearch;
+		if (params) {
+			input.value = params.get("search") ?? "";
+			filter.value = params.get("topic") ?? "";
+			history.replaceState(
+				history.state,
+				"",
+				location.pathname + location.search,
+			);
+		} else if (saved) {
+			input.value = saved.query;
+			filter.value = saved.topic;
+		}
+		if (filter.selectedIndex < 0) filter.value = "";
+		updateSearch(params ? Number(params.get("scroll")) || 0 : saved?.scroll);
+	}
+	window.addEventListener("pageshow", restoreSearch);
 	window.addEventListener("pagehide", () => {
 		clearTimeout(timer);
 		worker?.terminate();

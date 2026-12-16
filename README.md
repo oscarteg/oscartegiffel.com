@@ -43,7 +43,11 @@ unpublished notes become plain text.
 Adding a topic to the allowlist makes its eligible documents public.
 
 Use ⌘K or Ctrl+K to focus search. Choose a topic to browse its notes or
-narrow a query. Pressing Enter or opening a result saves the query and topic
+narrow a query. Opening a result keeps the search and marks matching words
+in the note. Result links carry the query and topic in a URL fragment, which
+is removed when the note opens. Clear search resets the filter and highlights.
+
+Pressing Enter or opening a result saves the query and topic
 in this browser. The five most recent searches appear when the query and
 topic are empty. Clear removes the saved history. Related notes are computed
 at build time from published links, shared references and title words.
