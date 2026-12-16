@@ -1,4 +1,5 @@
 ---
+import { SITE_TITLE } from "../../config";
 import Standalone from "../../layouts/standalone.astro";
 import { renderDocument, topicNames } from "../../features/vault/lib/content";
 import { relatedNotes } from "../../features/vault/lib/related";
@@ -38,7 +39,7 @@ const moreInTopic = articles.filter((entry) =>
 ---
 
 <Standalone
-	title={`${document?.title ?? (isLog ? "Log · The vault" : "The vault")} · Oscar Tegiffel`}
+	title={`${document?.title ?? (isLog ? "Log · The vault" : "The vault")} · ${SITE_TITLE}`}
 	description="A public collection of notes on engineering, learning, and life outside the screen."
 >
 	<meta slot="head" name="robots" content="noindex, nofollow" />
@@ -87,7 +88,7 @@ const moreInTopic = articles.filter((entry) =>
 						))}
 					</ul>
 				</nav>
-				<a class="vault-home-link" href="/">Oscar Tegiffel ↗</a>
+				<a class="vault-home-link" href="/">{SITE_TITLE} ↗</a>
 			</div>
 		</aside>
 
