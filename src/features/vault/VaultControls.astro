@@ -1,0 +1,96 @@
+<nav transition:persist="vault-matches" class="match-navigation" aria-label="Matches in this note" hidden>
+	<output aria-label="Current match" aria-live="polite"></output>
+	<button type="button" class="previous-match" aria-label="Previous match" aria-keyshortcuts="Shift+F3" title="Previous match (Shift+F3)">↑</button>
+	<button type="button" class="next-match" aria-label="Next match" aria-keyshortcuts="F3" title="Next match (F3)">↓</button>
+</nav>
+<dialog transition:persist="vault-zoom" class="vault-image-zoom" aria-labelledby="image-zoom-title">
+	<header>
+		<h2 id="image-zoom-title">Full-size image</h2>
+		<form method="dialog" data-astro-reload><button autofocus>Close</button></form>
+	</header>
+	<div class="vault-image-viewport" tabindex="0" role="region" aria-label="Full-size image, scroll to explore">
+		<img alt="" />
+	</div>
+</dialog>
+
+<script>
+	import { setupVaultSearch } from "./search";
+	const imageDialog = document.querySelector<HTMLDialogElement>(".vault-image-zoom");
+	const zoomedImage = imageDialog?.querySelector<HTMLImageElement>("img");
+	function setupImages() {
+		if (!imageDialog || !zoomedImage) return;
+		for (const image of document.querySelectorAll<HTMLImageElement>(".vault-prose img:not(.vault-image-trigger img)")) {
+			const trigger = document.createElement("button");
+			trigger.type = "button";
+			trigger.className = "vault-image-trigger";
+			trigger.setAttribute("aria-label", `Zoom image: ${image.alt}`);
+			trigger.setAttribute("aria-haspopup", "dialog");
+			image.before(trigger);
+			trigger.append(image);
+			trigger.addEventListener("click", () => {
+				zoomedImage.src = image.currentSrc || image.src;
+				zoomedImage.alt = image.alt;
+				imageDialog.showModal();
+			});
+		}
+	}
+	setupImages();
+	if (imageDialog) {
+		imageDialog.addEventListener("click", (event) => {
+			if (event.target === imageDialog) imageDialog.close();
+		});
+	}
+
+	const menu = document.querySelector<HTMLButtonElement>(".vault-menu");
+	const navigation = document.querySelector<HTMLElement>("#vault-navigation");
+	const search = document.querySelector<HTMLFormElement>(".vault-search");
+	const input = document.querySelector<HTMLInputElement>("#vault-query");
+	const filter = document.querySelector<HTMLSelectElement>("#vault-topic");
+	const recent = document.querySelector<HTMLElement>(".recent-searches");
+	const results = document.querySelector<HTMLElement>(".search-results");
+	const topics = document.querySelector<HTMLElement>(".topic-navigation");
+	const status = results?.querySelector<HTMLElement>("[role=status]");
+	if (menu && navigation && search && input && filter && recent && results && topics && status) {
+		const mobile = window.matchMedia("(max-width: 760px)");
+		const updateMenu = () => {
+			navigation.hidden = mobile.matches && menu.getAttribute("aria-expanded") !== "true";
+		};
+		menu.hidden = false;
+		search.hidden = false;
+		updateMenu();
+		mobile.addEventListener("change", updateMenu);
+		const setMenuOpen = (open: boolean) => {
+			menu.setAttribute("aria-expanded", String(open));
+			menu.textContent = open ? "Close" : "Browse";
+			updateMenu();
+		};
+		menu.addEventListener("click", () => setMenuOpen(menu.getAttribute("aria-expanded") !== "true"));
+
+		const shortcut = search.querySelector("kbd");
+		if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform)) {
+			shortcut.textContent = "⌘ K";
+		}
+		document.addEventListener("keydown", (event) => {
+			if (
+				event.defaultPrevented || event.isComposing || imageDialog?.open ||
+				event.altKey || event.shiftKey || event.metaKey === event.ctrlKey ||
+				event.key.toLowerCase() !== "k"
+			) return;
+
+			event.preventDefault();
+			if (navigation.hidden) setMenuOpen(true);
+			input.focus();
+			input.select();
+		});
+		navigation.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && mobile.matches) {
+				setMenuOpen(false);
+				menu.focus();
+			}
+		});
+		setupVaultSearch(input, results, topics, filter, recent, () => {
+			setMenuOpen(false);
+			setupImages();
+		});
+	}
+</script>
