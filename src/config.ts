@@ -1,5 +1,5 @@
 export const SITE_TITLE = "Oscar te Giffel";
-export const SITE_DESCRIPTION = "poepie, life and humans";
+export const SITE_DESCRIPTION = "Finding meaning in code, life and humans";
 export const SITE_URL = "https://oscartegiffel.com";
 export const SITE_LOGO = "/og/home.png";
 
