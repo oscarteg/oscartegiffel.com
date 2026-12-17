@@ -6,6 +6,7 @@ import {
 	searchNotes,
 	searchTerms,
 } from "./lib/search";
+import { setupMatchNavigation } from "./matches";
 import { setupReaderNavigation } from "./navigation";
 
 function highlight(
@@ -24,7 +25,7 @@ function highlight(
 	element.append(text.slice(offset));
 }
 
-function highlightNote(terms: string[]) {
+function markWords(terms: string[]) {
 	for (const root of document.querySelectorAll(
 		".article-heading h1, .vault-prose",
 	)) {
@@ -58,6 +59,11 @@ export function setupVaultSearch(
 	const status = results.querySelector<HTMLElement>("[role=status]");
 	const list = results.querySelector("ul");
 	if (!status || !list) return;
+	const resetMatches = setupMatchNavigation();
+	function highlightNote(terms: string[], scroll = false) {
+		markWords(terms);
+		resetMatches(scroll);
+	}
 	const recentSearches = setupHistory(recent, input, filter);
 	input.form?.addEventListener("submit", (event) => {
 		event.preventDefault();
@@ -209,7 +215,7 @@ export function setupVaultSearch(
 		history.replaceState({ ...history.state, vaultSearch }, "");
 	}
 
-	const updateSearch = (scroll = 0) => {
+	const updateSearch = (scroll = 0, jumpToMatch = false) => {
 		restoreScroll = scroll;
 		const query = input.value.trim();
 		const id = ++generation;
@@ -227,7 +233,7 @@ export function setupVaultSearch(
 		if (active)
 			timer = setTimeout(() => {
 				saveSearch(scroll);
-				if (query) highlightNote(searchTerms(query));
+				if (query) highlightNote(searchTerms(query), jumpToMatch);
 				search(query, id);
 			}, 200);
 	};
@@ -259,7 +265,10 @@ export function setupVaultSearch(
 			filter.value = saved.topic;
 		}
 		if (filter.selectedIndex < 0) filter.value = "";
-		updateSearch(params ? Number(params.get("scroll")) || 0 : saved?.scroll);
+		updateSearch(
+			params ? Number(params.get("scroll")) || 0 : saved?.scroll,
+			Boolean(params),
+		);
 	}
 	setupReaderNavigation(
 		results,

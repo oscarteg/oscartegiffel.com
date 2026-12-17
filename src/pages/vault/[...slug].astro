@@ -189,6 +189,11 @@ const moreInTopic = articles.filter((entry) =>
 			)}
 		</main>
 	</div>
+	<nav class="match-navigation" aria-label="Matches in this note" hidden>
+		<output aria-label="Current match" aria-live="polite"></output>
+		<button type="button" class="previous-match" aria-label="Previous match" aria-keyshortcuts="Shift+F3" title="Previous match (Shift+F3)">↑</button>
+		<button type="button" class="next-match" aria-label="Next match" aria-keyshortcuts="F3" title="Next match (F3)">↓</button>
+	</nav>
 	<dialog class="vault-image-zoom" aria-labelledby="image-zoom-title">
 		<header>
 			<h2 id="image-zoom-title">Full-size image</h2>

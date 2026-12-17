@@ -44,7 +44,8 @@ Adding a topic to the allowlist makes its eligible documents public.
 
 Use ⌘K or Ctrl+K to focus search. Choose a topic to browse its notes or
 narrow a query. Opening a result replaces only the reading pane and highlights
-matches. The sidebar keeps its results and scroll position. Links opened in
+matches. The reader scrolls to the first match. Use the arrows or F3 and
+Shift+F3 to cycle through matches in the note. The sidebar keeps its results and scroll position. Links opened in
 a new tab carry the query and topic in a fragment that clears on load.
 Clear search resets the filter and highlights.
 

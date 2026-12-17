@@ -53,7 +53,11 @@ export function setupReaderNavigation(
 		reading?.focus({ preventScroll: true });
 		const anchor = anchorHash && document.getElementById(anchorHash.slice(1));
 		if (anchor) anchor.scrollIntoView();
-		else window.scrollTo(0, 0);
+		else {
+			const first = reading?.querySelector("mark[data-search]");
+			if (first) first.scrollIntoView({ block: "center", inline: "nearest" });
+			else window.scrollTo(0, 0);
+		}
 	}
 
 	document.addEventListener("click", (event) => {
