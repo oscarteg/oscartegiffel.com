@@ -27,8 +27,8 @@ async function fetchJson<T>(
 
 export async function loadData(): Promise<LoadedData> {
 	const [villagesFile, visitsFile] = await Promise.all([
-		fetchJson("/village-map/data/villages.json", VillagesFileSchema),
-		fetchJson("/village-map/data/visits.json", VisitsFileSchema),
+		fetchJson("/apps/village-map/data/villages.json", VillagesFileSchema),
+		fetchJson("/apps/village-map/data/visits.json", VisitsFileSchema),
 	]);
 
 	const villages = villagesFile.villages.filter(

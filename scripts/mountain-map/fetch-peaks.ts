@@ -21,7 +21,7 @@ const REQUEST_INTERVAL_MS = 1_100;
 const METADATA_BATCH_SIZE = 100;
 const OUTPUT_PATH = resolve(
 	import.meta.dirname,
-	"../../public/mountain-map/data/peaks.json",
+	"../../public/apps/mountain-map/data/peaks.json",
 );
 
 const ELEVATION_BANDS = [

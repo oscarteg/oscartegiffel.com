@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import {
 	searchModel,
 	searchModelRevision,
-} from "../../../features/vault/lib/search";
+} from "../../../../apps/vault/lib/search";
 
 const modelFiles = [
 	"README.md",

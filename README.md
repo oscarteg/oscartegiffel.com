@@ -15,7 +15,7 @@ pnpm test         # vitest
 
 ## Public vault
 
-`/vault/` is a standalone reader for the curated wiki in the private
+`/apps/vault/` is a standalone reader for the curated wiki in the private
 `oscarteg/journal-of-everything` repository. Each build uses one snapshot of
 `main`. Publishing a new vault snapshot takes effect on the next site build;
 there is no automatic rebuild when the vault repository changes.
@@ -32,7 +32,7 @@ For local development, point `VAULT_SOURCE_DIR` at an absolute path to
 `3-resources/wiki` in a local copy of the vault, then run `pnpm dev` or
 `pnpm build`. This override is rejected on Cloudflare Pages.
 
-The publication allowlist lives in `src/features/vault/lib/content.ts`.
+The publication allowlist lives in `src/apps/vault/lib/content.ts`.
 It includes topic indexes, typed concept/entity/synthesis/comparison pages,
 and source summaries in the named topics. PNG, JPEG, and WebP files explicitly
 embedded by those documents from the vault's root `_attachments/` directory are

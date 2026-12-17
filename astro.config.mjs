@@ -17,20 +17,27 @@ export default defineConfig({
 		port: 8080,
 		host: "0.0.0.0",
 	},
-	// /principles became /taste. Keep the old URL working, but keep it out of
-	// the sitemap so crawlers only see the canonical one.
+	// Keep legacy URLs in sync with public/_redirects and out of the sitemap.
 	redirects: {
 		"/principles": "/taste",
+		"/vault/[...slug]": "/apps/vault/[...slug]",
+		"/mountain-map": "/apps/mountain-map",
+		"/village-map": "/apps/village-map",
+		"/village-map/v/[id]": "/apps/village-map/v/[id]",
 	},
 	integrations: [
 		mdx({
 			drafts: true,
 		}),
 		sitemap({
-			filter: (page) =>
-				!page.includes("/principles") &&
-				!page.includes("/village-map/v/") &&
-				!/^\/vault(?:\/|$)/.test(new URL(page).pathname),
+			filter: (page) => {
+				const { pathname } = new URL(page);
+				return (
+					!/^\/(principles|vault|mountain-map|village-map)(\/|$)/.test(
+						pathname,
+					) && !/^\/apps\/(vault|village-map\/v)(\/|$)/.test(pathname)
+				);
+			},
 		}),
 		solidJs(),
 	],

@@ -1,12 +1,12 @@
 ---
 
 import type { InferGetStaticPropsType } from "astro";
-import villages from "../../../../public/village-map/data/villages.json";
-import { App as VillageMap } from "../../../features/village-map/app";
-import "../../../features/village-map/styles/app.css";
-import Standalone from "../../../layouts/standalone.astro";
+import villages from "../../../../../public/apps/village-map/data/villages.json";
+import { App as VillageMap } from "../../../../apps/village-map/app";
+import "../../../../apps/village-map/styles/app.css";
+import Standalone from "../../../../layouts/standalone.astro";
 
-/** One page per village, so /village-map/v/<id> deep links work on any static host. */
+/** One page per village, so /apps/village-map/v/<id> deep links work on any static host. */
 export function getStaticPaths() {
 	return villages.villages
 		.filter((village) => village.type !== "hamlet")

@@ -1,2 +1,11 @@
 /principles /taste 301
 /principles/ /taste/ 301
+/vault /apps/vault/ 301
+/vault/ /apps/vault/ 301
+/vault/* /apps/vault/:splat 301
+/village-map /apps/village-map/ 301
+/village-map/ /apps/village-map/ 301
+/village-map/* /apps/village-map/:splat 301
+/mountain-map /apps/mountain-map/ 301
+/mountain-map/ /apps/mountain-map/ 301
+/mountain-map/* /apps/mountain-map/:splat 301

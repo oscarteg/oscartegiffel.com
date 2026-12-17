@@ -91,7 +91,7 @@ export function prepareDocuments(files: VaultFile[]): VaultDocument[] {
 		const slug = isIndex
 			? topic
 			: `${topic}/${kind === "source-summary" ? "sources/" : ""}${posix.basename(file.path, ".md")}`;
-		const href = `/vault/${slug}/`;
+		const href = `/apps/vault/${slug}/`;
 		if (hrefs.has(href)) throw new Error(`Duplicate wiki URL: ${href}`);
 		hrefs.add(href);
 		const heading = /^# (.+)$/m.exec(content)?.[1];

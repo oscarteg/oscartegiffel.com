@@ -1,8 +1,8 @@
 import {
 	embedSearchDocuments,
 	searchDocuments,
-} from "../../features/vault/lib/build-search";
-import { loadVaultSnapshot } from "../../features/vault/lib/load";
+} from "../../../apps/vault/lib/build-search";
+import { loadVaultSnapshot } from "../../../apps/vault/lib/load";
 
 export async function GET() {
 	const vault = await loadVaultSnapshot();

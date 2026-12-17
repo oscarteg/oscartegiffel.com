@@ -1,12 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import { SITE_TITLE } from "../../config";
-import VaultControls from "../../features/vault/VaultControls.astro";
-import Standalone from "../../layouts/standalone.astro";
-import { renderDocument, topicNames } from "../../features/vault/lib/content";
-import { relatedNotes } from "../../features/vault/lib/related";
-import { loadVaultSnapshot } from "../../features/vault/lib/load";
-import "../../features/vault/vault.css";
+import { SITE_TITLE } from "../../../config";
+import VaultControls from "../../../apps/vault/VaultControls.astro";
+import Standalone from "../../../layouts/standalone.astro";
+import { renderDocument, topicNames } from "../../../apps/vault/lib/content";
+import { relatedNotes } from "../../../apps/vault/lib/related";
+import { loadVaultSnapshot } from "../../../apps/vault/lib/load";
+import "../../../apps/vault/vault.css";
 
 export async function getStaticPaths() {
 	const vault = await loadVaultSnapshot();
@@ -50,7 +50,7 @@ const moreInTopic = articles.filter((entry) =>
 	<div class="vault">
 		<aside class="vault-sidebar" transition:persist="vault-sidebar" transition:animate="none">
 			<div class="vault-brand">
-				<a href="/vault/" aria-label="The vault home">OT<span>/</span>VAULT</a>
+				<a href="/apps/vault/" aria-label="The vault home">OT<span>/</span>VAULT</a>
 				<button class="vault-menu" type="button" aria-controls="vault-navigation" aria-expanded="false" hidden>Browse</button>
 			</div>
 			<div id="vault-navigation">
@@ -76,14 +76,14 @@ const moreInTopic = articles.filter((entry) =>
 					<p class="eyebrow">The collection</p>
 					<ul>
 						<li>
-							<a href="/vault/log/" aria-current={isLog ? "page" : undefined} class:list={{ "active-topic": isLog }}>
+							<a href="/apps/vault/log/" aria-current={isLog ? "page" : undefined} class:list={{ "active-topic": isLog }}>
 								<span>Log</span>
 								<span class="topic-count">{sources.length}</span>
 							</a>
 						</li>
 						{topics.map(([slug, name]) => (
 							<li>
-								<a href={`/vault/${slug}/`} aria-current={document?.slug === slug ? "page" : undefined} class:list={{ "active-topic": document?.topic === slug }}>
+								<a href={`/apps/vault/${slug}/`} aria-current={document?.slug === slug ? "page" : undefined} class:list={{ "active-topic": document?.topic === slug }}>
 									<span>{name}</span>
 									<span class="topic-count">{articles.filter((entry) => entry.topic === slug).length}</span>
 								</a>
@@ -98,9 +98,9 @@ const moreInTopic = articles.filter((entry) =>
 		<main id="reading" class:list={["vault-main", { "vault-overview": !document }]} tabindex="-1">
 			<header class="vault-topline">
 				<nav aria-label="Breadcrumb">
-					<a href="/vault/">The vault</a>
+					<a href="/apps/vault/">The vault</a>
 					{isLog && <><span aria-hidden="true">/</span><span aria-current="page">Log</span></>}
-					{document && <><span aria-hidden="true">/</span><a href={`/vault/${document.topic}/`}>{topicNames[document.topic]}</a></>}
+					{document && <><span aria-hidden="true">/</span><a href={`/apps/vault/${document.topic}/`}>{topicNames[document.topic]}</a></>}
 				</nav>
 				<span class="eyebrow">Notes, connected.</span>
 			</header>
@@ -145,7 +145,7 @@ const moreInTopic = articles.filter((entry) =>
 							</nav>
 						)}
 						<footer class="article-footer">
-							<a href={`/vault/${document.topic}/`}>All {topicNames[document.topic]} notes</a>
+							<a href={`/apps/vault/${document.topic}/`}>All {topicNames[document.topic]} notes</a>
 							<a href="#reading">Back to top ↑</a>
 						</footer>
 					</article>
@@ -176,7 +176,7 @@ const moreInTopic = articles.filter((entry) =>
 						{topics.map(([slug, name], index) => {
 							const entries = articles.filter((entry) => entry.topic === slug && entry.kind !== "source-summary");
 							return (
-								<a class="collection" href={`/vault/${slug}/`}>
+								<a class="collection" href={`/apps/vault/${slug}/`}>
 									<span class="collection-number">{String(index + 1).padStart(2, "0")}</span>
 									<div><h2>{name}</h2><p>{entries.slice(0, 3).map((entry) => entry.title).join(" · ")}</p></div>
 									<span class="collection-arrow" aria-hidden="true">↗</span>

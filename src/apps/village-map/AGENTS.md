@@ -2,8 +2,8 @@
 
 ## Overview
 
-Solid island for Dutch village visits, mounted at `/village-map` and statically
-generated `/village-map/v/<id>` deep links. Paths below are relative to this
+Solid island for Dutch village visits, mounted at `/apps/village-map` and statically
+generated `/apps/village-map/v/<id>` deep links. Paths below are relative to this
 directory unless prefixed with `src/`, `scripts/`, or `public/`.
 
 Conservative score 11: 25 source files 3, eight descendant directories 2,
@@ -31,7 +31,7 @@ URL state, wrapped datasets, and deep links justify separate domain guidance.
 - Dataset shapes are `{ generatedAt, source, villages }` and `{ visits }`,
   not the mountain map's top-level arrays. Keep Valibot validation at loading.
 - Hamlet exclusion must agree between `lib/data.ts` and
-  `src/pages/village-map/v/[id].astro`.
+  `src/pages/apps/village-map/v/[id].astro`.
 - Filters use `visited`, `province`, and `tags` query parameters. Preserve
   comma-separated values, normalized tags, and back/forward synchronization.
 - The store reads `location` at module scope. Its Astro mounts must remain
@@ -41,8 +41,8 @@ URL state, wrapped datasets, and deep links justify separate domain guidance.
 
 ## Data and checks
 
-- `pnpm fetch-villages` overwrites `public/village-map/data/villages.json` using
+- `pnpm fetch-villages` overwrites `public/apps/village-map/data/villages.json` using
   Overpass and province polygons; preserve the generator's Fryslân/Friesland alias.
-- `public/village-map/data/visits.json` is authored history, not generator output.
+- `public/apps/village-map/data/visits.json` is authored history, not generator output.
 - Run `pnpm test` and `pnpm build`; the build also verifies static deep links.
   For URL-state changes, exercise a shared URL and browser back/forward.

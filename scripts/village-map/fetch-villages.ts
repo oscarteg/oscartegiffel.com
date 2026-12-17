@@ -15,7 +15,7 @@ import {
 	ProvinceSchema,
 	type Village,
 	VillagesFileSchema,
-} from "../../src/features/village-map/lib/schemas";
+} from "../../src/apps/village-map/lib/schemas";
 
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const OVERPASS_QUERY = `
@@ -158,7 +158,7 @@ async function main(): Promise<void> {
 
 	const outPath = path.resolve(
 		import.meta.dirname,
-		"../../public/village-map/data/villages.json",
+		"../../public/apps/village-map/data/villages.json",
 	);
 	await writeFile(outPath, `${JSON.stringify(file, null, 2)}\n`, "utf8");
 	console.log(`Wrote ${outPath}`);

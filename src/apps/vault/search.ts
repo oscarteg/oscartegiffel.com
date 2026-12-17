@@ -135,11 +135,13 @@ export function setupVaultSearch(
 
 	async function search(query: string, id: number) {
 		try {
-			index ??= fetch("/vault/search-index.json").then(async (response) => {
-				if (!response.ok) throw new Error("Search index unavailable");
-				const value: SearchIndex = await response.json();
-				return value;
-			});
+			index ??= fetch("/apps/vault/search-index.json").then(
+				async (response) => {
+					if (!response.ok) throw new Error("Search index unavailable");
+					const value: SearchIndex = await response.json();
+					return value;
+				},
+			);
 			const data = await index;
 			if (id !== generation) return;
 			if (!query) {

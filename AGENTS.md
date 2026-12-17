@@ -13,12 +13,14 @@ Use Node and pnpm from `mise.toml`; package scripts are the command contract.
 
 ## Redesign and layout scope
 
-Standalone apps such as Village Map (`/village-map/`), Mountain Map
-(`/mountain-map/`), and the Vault (`/vault/`) are outside the scope of site
-redesigns and layout changes, even when the request covers the whole website.
-Only change an app’s design or layout when the user explicitly includes it.
-When editing shared styles or layouts, check that excluded apps keep their
-existing appearance and behavior.
+Every app under `/apps/` is outside the scope of redesigns and layout changes,
+even when the request covers the whole website. This includes Village Map,
+Mountain Map, the Vault, and any future app. Only change an app’s design or
+layout when the user explicitly includes it. Check that shared changes preserve
+the appearance and behavior of excluded apps.
+
+Put app routes in `src/pages/apps/`, implementations in `src/apps/`, and
+app-specific static files in `public/apps/`.
 
 ## Structure
 
@@ -31,7 +33,7 @@ src/
   content.config.ts  Blog collection loader and schema
   config.ts        Site metadata, projects, work experience, uses
   styles/          Shared tokens, typography, and local fonts
-  features/
+  apps/
     mountain-map/  Solid climbing map; scoped AGENTS.md
     village-map/   Solid village map; scoped AGENTS.md
     vault/         Standalone note browser and search
@@ -61,11 +63,11 @@ the LSP symbol/reference requests were unavailable during discovery.
 
 | Symbol | Location | Role |
 | --- | --- | --- |
-| `loadData` | `src/features/mountain-map/lib/data.ts` | Validated peak/ascent loading |
-| `bandOf`, `stateOf`, `applyFilters` | `src/features/mountain-map/lib/filters.ts` | Pure filter rules |
-| `toFeatureCollection` | `src/features/mountain-map/lib/geojson.ts` | Map geometry |
-| `createFilterStore` | `src/features/mountain-map/stores/filters.ts` | Local filter state |
-| `useFilterStore` | `src/features/village-map/stores/filters.ts` | URL-backed filter state |
+| `loadData` | `src/apps/mountain-map/lib/data.ts` | Validated peak/ascent loading |
+| `bandOf`, `stateOf`, `applyFilters` | `src/apps/mountain-map/lib/filters.ts` | Pure filter rules |
+| `toFeatureCollection` | `src/apps/mountain-map/lib/geojson.ts` | Map geometry |
+| `createFilterStore` | `src/apps/mountain-map/stores/filters.ts` | Local filter state |
+| `useFilterStore` | `src/apps/village-map/stores/filters.ts` | URL-backed filter state |
 
 ## Conventions and constraints
 

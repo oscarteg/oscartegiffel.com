@@ -46,7 +46,7 @@ describe("public vault search", () => {
 		const documents = searchDocuments(prepareDocuments(files));
 		const found = searchNotes(documents, "separate conversations");
 		expect(found).toHaveLength(1);
-		expect(found[0]?.href).toBe("/vault/ai-engineering/recovery/");
+		expect(found[0]?.href).toBe("/apps/vault/ai-engineering/recovery/");
 		expect(found[0]?.snippet).toContain("separate conversations");
 		expect(JSON.stringify(documents)).not.toMatch(
 			/hidden metadata|private sentinel|hidden-url/,
@@ -82,7 +82,7 @@ describe("public vault search", () => {
 		const documents: SearchDocument[] = [
 			{
 				title: "History",
-				href: "/vault/ai-engineering/history/",
+				href: "/apps/vault/ai-engineering/history/",
 				topic: "AI",
 				passages: [
 					{ text: "Restore previous repository states.", vector: [1, 0] },
@@ -90,7 +90,7 @@ describe("public vault search", () => {
 			},
 			{
 				title: "Cooking",
-				href: "/vault/ai-engineering/cooking/",
+				href: "/apps/vault/ai-engineering/cooking/",
 				topic: "AI",
 				passages: [{ text: "Prepare a meal.", vector: [0, 1] }],
 			},
@@ -115,7 +115,7 @@ it("highlights full matching words without changing accents, casing or markup-li
 it("filters both lexical and semantic results by topic before limiting the list", () => {
 	const docs = Array.from({ length: 14 }, (_, index) => ({
 		title: "Errors",
-		href: `/vault/${index}`,
+		href: `/apps/vault/${index}`,
 		topic: index === 13 ? "TypeScript" : "AI",
 		passages: [{ text: "Avoid mistakes", vector: [1, 0] }],
 	}));
@@ -123,6 +123,6 @@ it("filters both lexical and semantic results by topic before limiting the list"
 		searchNotes(docs, "err", undefined, "TypeScript"),
 		searchNotes(docs, "debugging", [1, 0], "TypeScript"),
 	]) {
-		expect(results.map((result) => result.href)).toEqual(["/vault/13"]);
+		expect(results.map((result) => result.href)).toEqual(["/apps/vault/13"]);
 	}
 });

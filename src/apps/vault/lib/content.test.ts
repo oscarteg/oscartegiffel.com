@@ -42,10 +42,10 @@ describe("public wiki boundary", () => {
 		const source = documents.find((entry) => entry.kind === "source-summary");
 		if (!page || !source) throw new Error("Missing page/source fixture");
 		expect(renderDocument(page, documents).html).toContain(
-			'href="/vault/typescript-type-system/sources/errors/"',
+			'href="/apps/vault/typescript-type-system/sources/errors/"',
 		);
 		expect(renderDocument(source, documents).html).toContain(
-			'href="/vault/typescript-type-system/errors/"',
+			'href="/apps/vault/typescript-type-system/errors/"',
 		);
 	});
 
@@ -136,7 +136,7 @@ describe("public wiki boundary", () => {
 		const document = documents.find((entry) => entry.kind === "Topic");
 		if (!document) throw new Error("Missing topic fixture");
 		const { html, headings } = renderDocument(document, documents);
-		expect(html).toContain('href="/vault/ai-engineering/context/"');
+		expect(html).toContain('href="/apps/vault/ai-engineering/context/"');
 		expect(html).toContain("Read context</a>");
 		expect(html).toContain("missing");
 		expect(html).toContain("<table>");

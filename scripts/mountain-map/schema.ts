@@ -6,7 +6,7 @@ export {
 	type Peak,
 	PeakSchema,
 	PeaksSchema,
-} from "../../src/features/mountain-map/lib/schemas";
+} from "../../src/apps/mountain-map/lib/schemas";
 
 /** SPARQL JSON wraps every value in an object carrying its RDF term type. */
 const BindingSchema = v.object({

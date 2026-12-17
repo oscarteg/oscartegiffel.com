@@ -3,7 +3,7 @@ import { PublicMap } from "./routes/public-map";
 import { setSelectedVillageId } from "./stores/selection";
 
 type Props = {
-	/** Village to select on load, passed by the /village-map/v/[id] page. */
+	/** Village to select on load, passed by the /apps/village-map/v/[id] page. */
 	villageId?: string;
 };
 

@@ -28,8 +28,8 @@ const groupByPeak = (
 
 export const loadData = async (): Promise<LoadedData> => {
 	const [rawPeaks, rawAscents] = await Promise.all([
-		fetchJson("/mountain-map/data/peaks.json"),
-		fetchJson("/mountain-map/data/ascents.json"),
+		fetchJson("/apps/mountain-map/data/peaks.json"),
+		fetchJson("/apps/mountain-map/data/ascents.json"),
 	]);
 
 	return {
