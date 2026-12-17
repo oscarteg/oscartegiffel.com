@@ -9,9 +9,10 @@ type Props = {
 	title?: string | undefined;
 	description?: string | undefined;
 	post?: Post | undefined;
+	writing?: boolean;
 };
 
-const { title, description, post } = Astro.props;
+const { title, description, post, writing = false } = Astro.props;
 ---
 
 <html lang="en" class="scroll-smooth">
@@ -21,7 +22,7 @@ const { title, description, post } = Astro.props;
   </head>
 
   <body>
-    <div class="shell">
+    <div class:list={["shell", writing && "shell--writing"]}>
       <SiteHeader />
 
       <main>
@@ -42,6 +43,10 @@ const { title, description, post } = Astro.props;
 			overflow-wrap: anywhere;
 		}
 		main { margin-top: 48px; }
+		@media (min-width: 48rem) {
+			.shell--writing { max-width: 76rem; }
+			.shell--writing > :global(header) { max-width: 36rem; }
+		}
 		@media (max-width: 700px) {
 			.shell { padding: 24px 18px 40px; }
 			main { margin-top: 40px; }

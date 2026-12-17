@@ -8,7 +8,7 @@ import { SITE_TITLE } from "../config";
 import DraftMarker from "../components/DraftMarker.astro";
 import type { Post } from "../models";
 import { filterPosts, postVisibility } from "../utils";
-import DefaultLayout from "./default.astro";
+import WritingLayout from "./writing.astro";
 
 type Props = {
 	post: Post;
@@ -42,10 +42,11 @@ const visibility = postVisibility(post);
 const kind = series ? "Series" : "Essay";
 ---
 
-<DefaultLayout title={title} description={postDescription(post)} post={post} frontmatter={{ title, description }}>
-  <header slot="intro" class="post__head">
+<WritingLayout title={title} description={postDescription(post)} post={post}>
+  <article>
+  <header class="post__head">
     <a href="/blog/" class="label label--tight post__back">← Writing</a>
-    <h1 class="journal-title">{title}</h1>
+    <h1 class="journal-title" tabindex="-1">{title}</h1>
     <p class="label post__meta">
       <a href="/" rel="author">{SITE_TITLE}</a>
       {publishDate && <span><time datetime={publishDate.toISOString().slice(0, 10)}>{dayjs(publishDate).format("DD MMM YYYY")}</time> · {kind}</span>}
@@ -55,6 +56,7 @@ const kind = series ? "Series" : "Essay";
     {description && <p class="post__description">{description}</p>}
   </header>
 
+  <div class="post__body prose">
   {
     seriesPosts.length > 0 && (
       <nav class="not-prose series">
@@ -111,9 +113,12 @@ const kind = series ? "Series" : "Essay";
       many things, such as polishing, structuring, research and review.
     </p>
   </aside>
-</DefaultLayout>
+  </div>
+  </article>
+</WritingLayout>
 
 <style>
+	.post__body { width: 100%; max-width: var(--reading-max); }
 	.post__head { margin-bottom: 32px; }
 	.post__back { display: inline-block; margin-bottom: 22px; }
 	.post__meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }

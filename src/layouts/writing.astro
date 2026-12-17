@@ -1,0 +1,109 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Body from "../components/Body.astro";
+import WritingTimeline from "../components/WritingTimeline.astro";
+import type { Post } from "../models";
+
+type Props = {
+	title: string;
+	description: string;
+	post?: Post;
+};
+
+const { title, description, post } = Astro.props;
+---
+
+<Body title={title} description={description} post={post} writing>
+	<ClientRouter slot="head" fallback="swap" />
+	<div class:list={["writing", post && "writing--post"]} data-writing>
+		{!post && <h1 class="sr-only">Writing</h1>}
+		<div class="writing__timeline" data-writing-timeline>
+			<WritingTimeline currentId={post?.id} />
+		</div>
+		{post ? (
+			<div class="writing__reader"><slot /></div>
+		) : (
+			<p class="writing__hint">Select a post to read it here.</p>
+		)}
+	</div>
+</Body>
+
+<script>
+	const writing = () => document.querySelector<HTMLElement>("[data-writing]");
+	const timeline = () => document.querySelector<HTMLElement>("[data-writing-timeline]");
+	const wide = () => {
+		const layout = writing();
+		return layout && getComputedStyle(layout).display === "grid";
+	};
+
+	// Astro reads data-astro-reload when the click bubbles. Read the rendered
+	// breakpoint at click time so resized windows use the current layout.
+	document.addEventListener("click", (event) => {
+		const link = event.target instanceof Element && event.target.closest("a[href]");
+		if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;
+
+		const writingLink = /^\/blog(?:\/[^/]+)?\/?$/.test(link.pathname);
+		link.toggleAttribute("data-astro-reload", !writingLink || !wide());
+	}, { capture: true });
+
+	let timelineScroll = 0;
+	document.addEventListener("astro:before-swap", () => {
+		timelineScroll = timeline()?.scrollTop ?? 0;
+	});
+
+	document.addEventListener("astro:after-swap", () => {
+		const list = timeline();
+		if (!list || !wide()) return;
+
+		list.scrollTop = timelineScroll;
+		if (!location.hash) writing()?.querySelector<HTMLElement>("article h1")?.focus({ preventScroll: true });
+	});
+</script>
+
+<style>
+	:global(::view-transition-old(root)),
+	:global(::view-transition-new(root)) {
+		animation: none;
+	}
+
+	.writing--post .writing__timeline,
+	.writing__hint {
+		display: none;
+	}
+
+	@media screen and (min-width: 48rem) {
+		.writing {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+			gap: 2rem;
+			align-items: start;
+		}
+
+		.writing__timeline {
+			position: sticky;
+			top: 24px;
+			max-height: calc(100dvh - 48px);
+			overflow-y: auto;
+			padding: 4px 10px 6px 0;
+			scrollbar-width: thin;
+		}
+
+		.writing--post .writing__timeline,
+		.writing__hint {
+			display: block;
+		}
+
+		.writing__hint {
+			color: var(--text-muted);
+			border-top: 1px solid var(--border-hairline);
+			padding-top: 16px;
+		}
+	}
+
+	@media screen and (min-width: 68rem) {
+		.writing {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 4rem;
+		}
+	}
+</style>
