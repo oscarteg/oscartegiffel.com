@@ -1,12 +1,8 @@
 import type { StyleSpecification } from "maplibre-gl";
-import { Map as MaplibreMap, setWorkerUrl } from "maplibre-gl";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { Map as MaplibreMap } from "maplibre-gl";
+import "../../../map-worker";
 import { createSignal, type JSX, onCleanup, onMount } from "solid-js";
 import { MapContext } from "./map-context";
-
-// maplibre-gl 6 loads its worker relative to its own module, which breaks once
-// Vite bundles it. Build the worker as its own file and hand maplibre its URL.
-setWorkerUrl(workerUrl);
 
 const NL_CENTER: [number, number] = [5.3, 52.1];
 const INITIAL_ZOOM = 7;

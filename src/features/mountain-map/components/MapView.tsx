@@ -1,12 +1,8 @@
 import type { Point } from "geojson";
 import * as maplibregl from "maplibre-gl";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import "../../map-worker";
 import { createEffect, createSignal, onCleanup, onMount } from "solid-js";
 import type { PeakCollection } from "../lib/geojson";
-
-// maplibre-gl 6 loads its worker relative to its own module, which breaks once
-// Vite bundles it. Build the worker as its own file and hand maplibre its URL.
-maplibregl.setWorkerUrl(workerUrl);
 
 const SOURCE_ID = "peaks";
 const TERRAIN_SOURCE_ID = "terrain";
