@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import { SITE_TITLE } from "../../config";
 import Standalone from "../../layouts/standalone.astro";
 import { renderDocument, topicNames } from "../../features/vault/lib/content";
@@ -42,10 +43,11 @@ const moreInTopic = articles.filter((entry) =>
 	title={`${document?.title ?? (isLog ? "Log · The vault" : "The vault")} · ${SITE_TITLE}`}
 	description="A public collection of notes on engineering, learning, and life outside the screen."
 >
+	<ClientRouter slot="head" fallback="swap" />
 	<meta slot="head" name="robots" content="noindex, nofollow" />
 	<a class="skip-link" href="#reading">Skip to content</a>
 	<div class="vault">
-		<aside class="vault-sidebar">
+		<aside class="vault-sidebar" transition:persist="vault-sidebar" transition:animate="none">
 			<div class="vault-brand">
 				<a href="/vault/" aria-label="The vault home">OT<span>/</span>VAULT</a>
 				<button class="vault-menu" type="button" aria-controls="vault-navigation" aria-expanded="false" hidden>Browse</button>
@@ -88,7 +90,7 @@ const moreInTopic = articles.filter((entry) =>
 						))}
 					</ul>
 				</nav>
-				<a class="vault-home-link" href="/">{SITE_TITLE} ↗</a>
+				<a class="vault-home-link" href="/" data-astro-reload>{SITE_TITLE} ↗</a>
 			</div>
 		</aside>
 
@@ -189,15 +191,15 @@ const moreInTopic = articles.filter((entry) =>
 			)}
 		</main>
 	</div>
-	<nav class="match-navigation" aria-label="Matches in this note" hidden>
+	<nav transition:persist="vault-matches" class="match-navigation" aria-label="Matches in this note" hidden>
 		<output aria-label="Current match" aria-live="polite"></output>
 		<button type="button" class="previous-match" aria-label="Previous match" aria-keyshortcuts="Shift+F3" title="Previous match (Shift+F3)">↑</button>
 		<button type="button" class="next-match" aria-label="Next match" aria-keyshortcuts="F3" title="Next match (F3)">↓</button>
 	</nav>
-	<dialog class="vault-image-zoom" aria-labelledby="image-zoom-title">
+	<dialog transition:persist="vault-zoom" class="vault-image-zoom" aria-labelledby="image-zoom-title">
 		<header>
 			<h2 id="image-zoom-title">Full-size image</h2>
-			<form method="dialog"><button autofocus>Close</button></form>
+			<form method="dialog" data-astro-reload><button autofocus>Close</button></form>
 		</header>
 		<div class="vault-image-viewport" tabindex="0" role="region" aria-label="Full-size image, scroll to explore">
 			<img alt="" />

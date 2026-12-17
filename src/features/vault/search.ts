@@ -7,7 +7,6 @@ import {
 	searchTerms,
 } from "./lib/search";
 import { setupMatchNavigation } from "./matches";
-import { setupReaderNavigation } from "./navigation";
 
 function highlight(
 	element: HTMLElement | DocumentFragment,
@@ -107,12 +106,20 @@ export function setupVaultSearch(
 					highlight(snippet, result.snippet, terms);
 					link.append(snippet);
 				}
-				link.addEventListener("click", () => {
+				link.addEventListener("click", (event) => {
 					recentSearches.remember();
 					const scroll = sidebar?.scrollTop ?? 0;
 					saveSearch(scroll);
-					if (scroll) {
-						link.hash = `${params}&scroll=${scroll}`;
+					link.hash = scroll ? `${params}&scroll=${scroll}` : params.toString();
+					if (
+						link.pathname === location.pathname &&
+						!event.metaKey &&
+						!event.ctrlKey &&
+						!event.shiftKey &&
+						!event.altKey
+					) {
+						event.preventDefault();
+						showNote();
 					}
 				});
 				item.append(link);
@@ -270,21 +277,40 @@ export function setupVaultSearch(
 			Boolean(params),
 		);
 	}
-	setupReaderNavigation(
-		results,
-		() => {
-			highlightNote(searchTerms(input.value));
-			onRead();
-		},
-		() => {
-			const saved = history.state?.vaultSearch;
-			if (
-				saved &&
-				(saved.query !== input.value || saved.topic !== filter.value)
-			)
-				restoreSearch();
-		},
-	);
+	function showNote() {
+		onRead();
+		document
+			.querySelector<HTMLElement>("#reading")
+			?.focus({ preventScroll: true });
+		highlightNote(searchTerms(input.value), !location.hash);
+	}
+
+	let sidebarScroll = 0;
+	document.addEventListener("astro:before-swap", (event) => {
+		sidebarScroll = sidebar?.scrollTop ?? 0;
+		// New tabs need the fragment. In this tab the persisted form already has it.
+		if (event.to.hash.startsWith("#search=")) event.to.hash = "";
+		const nextTopics = event.newDocument.querySelector(".topic-navigation");
+		if (nextTopics) topics.replaceChildren(...nextTopics.childNodes);
+	});
+	document.addEventListener("astro:after-swap", () => {
+		const saved = history.state?.vaultSearch;
+		if (
+			saved &&
+			(saved.query !== input.value || saved.topic !== filter.value)
+		) {
+			restoreSearch();
+		} else {
+			saveSearch(sidebarScroll);
+		}
+		if (sidebar) sidebar.scrollTop = sidebarScroll;
+		for (const link of results.querySelectorAll("a")) {
+			if (link.pathname === location.pathname)
+				link.setAttribute("aria-current", "page");
+			else link.removeAttribute("aria-current");
+		}
+		showNote();
+	});
 	window.addEventListener("pageshow", restoreSearch);
 	window.addEventListener("pagehide", () => {
 		clearTimeout(timer);
