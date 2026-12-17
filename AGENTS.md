@@ -11,6 +11,15 @@ Oscar's static Astro site: portfolio, MDX writing, resume, and two client-only
 Solid/MapLibre experiences. Tailwind 4 and semantic CSS tokens style the site.
 Use Node and pnpm from `mise.toml`; package scripts are the command contract.
 
+## Redesign and layout scope
+
+Standalone apps such as Village Map (`/village-map/`), Mountain Map
+(`/mountain-map/`), and the Vault (`/vault/`) are outside the scope of site
+redesigns and layout changes, even when the request covers the whole website.
+Only change an app’s design or layout when the user explicitly includes it.
+When editing shared styles or layouts, check that excluded apps keep their
+existing appearance and behavior.
+
 ## Structure
 
 ```text
@@ -25,6 +34,7 @@ src/
   features/
     mountain-map/  Solid climbing map; scoped AGENTS.md
     village-map/   Solid village map; scoped AGENTS.md
+    vault/         Standalone note browser and search
 scripts/           Map generators, optional CMS refresh, and transformation tests
 public/            Static assets and map JSON
 ```
