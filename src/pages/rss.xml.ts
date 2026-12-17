@@ -4,6 +4,7 @@ import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../config";
 import type { Post } from "../models";
+import { postDescription } from "../post-description";
 import { filterPosts, sortAsc } from "../utils";
 
 const parser = new MarkdownIt();
@@ -19,7 +20,7 @@ export async function GET() {
 		items: sortedPosts.map((post) => ({
 			title: post.data.title,
 			pubDate: post.data.publishDate,
-			description: post.data.description,
+			description: postDescription(post),
 			link: `/blog/${post.id}/`,
 			content: sanitizeHtml(parser.render(post.body || ""), {
 				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),

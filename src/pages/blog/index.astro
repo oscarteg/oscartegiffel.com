@@ -1,25 +1,21 @@
 ---
+import { postDescription } from "../../post-description";
 import { getCollection } from "astro:content";
 import Body from "../../components/Body.astro";
 import DraftMarker from "../../components/DraftMarker.astro";
-import { SITE_TITLE } from "../../config";
+import { BLOG_DESCRIPTION, SITE_TITLE } from "../../config";
 import { filterPosts, postVisibility, sortAsc } from "../../utils";
-
-// Older posts have no description. Use their opening sentence without Markdown links.
-function openingSentence(body = "") {
-	return body.trim().split("\n", 1)[0]?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").split(/(?<=[.!?])\s/)[0];
-}
 
 const posts = (await getCollection("blog", filterPosts)).sort(sortAsc);
 const latest = posts.find((post) => postVisibility(post).kind === "live");
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 ---
 
-<Body title={`Writing · ${SITE_TITLE}`} description="Notes on software, learning, and life.">
+<Body title={`Writing on Software Engineering and Life · ${SITE_TITLE}`} description={BLOG_DESCRIPTION}>
 	<h1 class="sr-only">Writing</h1>
 	<ol class="timeline" role="list">
 		{posts.map((post) => {
-			const { title, publishDate, description, tags } = post.data;
+			const { title, publishDate, tags } = post.data;
 			const visibility = postVisibility(post);
 			const technical = tags.includes("typescript");
 			return (
@@ -37,7 +33,7 @@ const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UT
 							</h2>
 							<time datetime={publishDate.toISOString().slice(0, 10)}>{date.format(publishDate)}</time>
 						</div>
-						<p>{description ?? openingSentence(post.body)}</p>
+						<p>{postDescription(post)}</p>
 					</a>
 				</li>
 			);

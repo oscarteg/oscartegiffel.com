@@ -1,5 +1,3 @@
-import { execSync } from "node:child_process";
-import type { RehypePlugin } from "@astrojs/markdown-remark";
 import { siteMetadata } from "./config";
 import type { Post } from "./models";
 
@@ -46,10 +44,3 @@ export function sortAsc(post1: Post, post2: Post) {
 export function isDateBefore(date1: Date, date2: Date) {
 	return date1.getTime() < date2.getTime();
 }
-
-export const remarkModifiedTime: RehypePlugin = () => (_, file) => {
-	const filepath = file.history[0];
-	const result = execSync(`git log -1 --pretty="format:%cI" "${filepath}"`);
-	// biome-ignore lint/suspicious/noExplicitAny: The type of result is not explicitly defined.
-	(file.data.astro as any).frontmatter.lastModified = result.toString();
-};

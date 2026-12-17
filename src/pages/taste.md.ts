@@ -39,12 +39,12 @@ export const GET: APIRoute = () => {
 	const body = raw
 		.slice(frontmatter[0].length)
 		.trimStart()
-		.replaceAll("](#", `](${SITE_URL}/taste#`);
+		.replaceAll("](#", `](${SITE_URL}/taste/#`);
 
 	const text = `---
 title: The Taste Bible
 description: ${description}
-canonical_url: ${SITE_URL}/taste
+canonical_url: ${SITE_URL}/taste/
 md_url: ${SITE_URL}/taste.md
 updated: ${edition}
 ---

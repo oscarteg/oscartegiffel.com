@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Body from "../components/Body.astro";
-import { SITE_DESCRIPTION, SITE_TITLE, siteMetadata } from "../config";
+import { HOME_DESCRIPTION, SITE_DESCRIPTION, SITE_TITLE, siteMetadata } from "../config";
 import DraftMarker from "../components/DraftMarker.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 
@@ -22,23 +22,23 @@ const roadmap = [
 const verses = [
 	{
 		ref: "Verse 2:4",
-		href: "/taste#24-code-never-dies-you-have-to-kill-it",
+		href: "/taste/#24-code-never-dies-you-have-to-kill-it",
 		title: "Delete dead code",
 	},
 	{
 		ref: "Verse 6:10",
-		href: "/taste#610-duplication-is-cheaper-than-the-wrong-abstraction",
+		href: "/taste/#610-duplication-is-cheaper-than-the-wrong-abstraction",
 		title: "Wait before abstracting",
 	},
 	{
 		ref: "Verse 6:5",
-		href: "/taste#65-parse-at-the-boundary-dont-validate-inside",
+		href: "/taste/#65-parse-at-the-boundary-dont-validate-inside",
 		title: "Validate at the boundary",
 	},
 ];
 ---
 
-<Body title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<Body title={`${SITE_TITLE} — Freelance Software Engineer in Amersfoort`} description={HOME_DESCRIPTION}>
 	<h1 class="journal-title">{SITE_DESCRIPTION}.</h1>
 	<p class="lead">I’m Oscar, a freelance software engineer in Amersfoort. I build software for Dutch organisations and side projects for myself and my family.</p>
 	<div class="facts">

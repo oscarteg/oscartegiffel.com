@@ -1,6 +1,8 @@
 export const SITE_TITLE = "Oscar te Giffel";
 export const SITE_DESCRIPTION = "Finding meaning in code, life and humans";
 export const SITE_URL = "https://oscartegiffel.com";
+export const HOME_DESCRIPTION = `${SITE_TITLE} is a freelance software engineer in Amersfoort, Netherlands. Explore his projects, résumé and writing on TypeScript and software design.`;
+export const BLOG_DESCRIPTION = `Essays by ${SITE_TITLE} on TypeScript, React, software architecture, learning and life as a freelance software engineer.`;
 export const SITE_LOGO = "/og/home.png";
 
 export const siteMetadata = {

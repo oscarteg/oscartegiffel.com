@@ -8,8 +8,6 @@ import remarkMath from "remark-math";
 import remarkToc from "remark-toc";
 import { SITE_URL } from "./src/config";
 
-import { remarkModifiedTime } from "./src/utils";
-
 export default defineConfig({
 	site: SITE_URL,
 	output: "static",
@@ -42,11 +40,7 @@ export default defineConfig({
 		solidJs(),
 	],
 	markdown: {
-		remarkPlugins: [
-			remarkModifiedTime,
-			remarkMath,
-			[remarkToc, { heading: "toc", maxDepth: 3 }],
-		],
+		remarkPlugins: [remarkMath, [remarkToc, { heading: "toc", maxDepth: 3 }]],
 		rehypePlugins: [rehypeKatex],
 		shikiConfig: {
 			wrap: true,

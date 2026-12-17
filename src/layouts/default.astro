@@ -41,6 +41,7 @@ const {
 const title = propsTitle || frontmatter?.title || SITE_TITLE;
 const description =
 	propsDescription || frontmatter?.description || SITE_DESCRIPTION;
+const Container = post ? "article" : "div";
 const markdownUrl = frontmatter?.markdownUrl;
 const edition = frontmatter?.edition;
 const eyebrowBase = frontmatter?.eyebrow ?? title;
@@ -50,23 +51,25 @@ const eyebrow = edition ? `${eyebrowBase} · Edition ${edition}` : eyebrowBase;
 <Body title={title} description={description} post={post}>
   {markdownUrl && <Fragment slot="head"><link rel="alternate" type="text/markdown" href={new URL(markdownUrl, Astro.site).href} /></Fragment>}
 
-  {
-    Astro.slots.has("intro") ? (
-      <slot name="intro" />
-    ) : (
-      <PageIntro eyebrow={eyebrow} title={title}>
-        {markdownUrl && (
-          <a class="label label--tight reading__md" href={markdownUrl} target="_blank" rel="noopener noreferrer">
-            View as .md ↗
-          </a>
-        )}
-      </PageIntro>
-    )
-  }
+  <Container>
+    {
+      Astro.slots.has("intro") ? (
+        <slot name="intro" />
+      ) : (
+        <PageIntro eyebrow={eyebrow} title={title}>
+          {markdownUrl && (
+            <a class="label label--tight reading__md" href={markdownUrl} target="_blank" rel="noopener noreferrer">
+              View as .md ↗
+            </a>
+          )}
+        </PageIntro>
+      )
+    }
 
-  <div class:list={["reading", frontmatter?.wide && "reading--wide", prose && "prose", frontmatter?.stickyGroups && "prose--sticky-groups"]}>
-    <slot />
-  </div>
+    <div class:list={["reading", frontmatter?.wide && "reading--wide", prose && "prose", frontmatter?.stickyGroups && "prose--sticky-groups"]}>
+      <slot />
+    </div>
+  </Container>
 </Body>
 
 <style>

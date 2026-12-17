@@ -1,8 +1,10 @@
 ---
 
+import { postDescription } from "../post-description";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import dayjs from "dayjs";
+import { SITE_TITLE } from "../config";
 import DraftMarker from "../components/DraftMarker.astro";
 import type { Post } from "../models";
 import { filterPosts, postVisibility } from "../utils";
@@ -10,7 +12,6 @@ import DefaultLayout from "./default.astro";
 
 type Props = {
 	post: Post;
-	lastModified: Date;
 	headings?: { depth: number; slug: string; text: string }[];
 };
 
@@ -21,6 +22,7 @@ const {
 	description = "",
 	cover,
 	publishDate,
+	updatedDate,
 	resources = [],
 	showResources = true,
 	series,
@@ -40,12 +42,14 @@ const visibility = postVisibility(post);
 const kind = series ? "Series" : "Essay";
 ---
 
-<DefaultLayout title={title} description={description} post={post} frontmatter={{ title, description }}>
+<DefaultLayout title={title} description={postDescription(post)} post={post} frontmatter={{ title, description }}>
   <header slot="intro" class="post__head">
-    <a href="/blog" class="label label--tight post__back">← Writing</a>
+    <a href="/blog/" class="label label--tight post__back">← Writing</a>
     <h1 class="journal-title">{title}</h1>
     <p class="label post__meta">
-      {publishDate && <span>{dayjs(publishDate).format("DD MMM YYYY")} · {kind}</span>}
+      <a href="/" rel="author">{SITE_TITLE}</a>
+      {publishDate && <span><time datetime={publishDate.toISOString().slice(0, 10)}>{dayjs(publishDate).format("DD MMM YYYY")}</time> · {kind}</span>}
+      {updatedDate && <span>Updated <time datetime={updatedDate.toISOString().slice(0, 10)}>{dayjs(updatedDate).format("DD MMM YYYY")}</time></span>}
       <DraftMarker visibility={visibility} />
     </p>
     {description && <p class="post__description">{description}</p>}
@@ -64,7 +68,7 @@ const kind = series ? "Series" : "Essay";
               {entry.id === post.id ? (
                 <span class="series__current">{entry.data.title}</span>
               ) : (
-                <a href={`/blog/${entry.id}`}>{entry.data.title}</a>
+                <a href={`/blog/${entry.id}/`}>{entry.data.title}</a>
               )}
             </li>
           ))}

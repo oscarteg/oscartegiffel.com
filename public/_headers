@@ -21,6 +21,9 @@
 /blog/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/taste.md
+  Link: <https://oscartegiffel.com/taste/>; rel="canonical"
+
 /taste
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 

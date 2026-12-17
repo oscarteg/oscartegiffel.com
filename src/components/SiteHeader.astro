@@ -7,8 +7,8 @@ const isActive = (href: string) =>
 
 const items = [
 	{ label: "Work", href: "/" },
-	{ label: "Writing", href: "/blog" },
-	{ label: "Taste", href: "/taste" },
+	{ label: "Writing", href: "/blog/" },
+	{ label: "Taste", href: "/taste/" },
 	{ label: "Resume", href: "/resume/" },
 ].map((item) => ({ ...item, active: isActive(item.href) }));
 ---

@@ -1,9 +1,11 @@
 ---
-
+import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
 import katexStyles from "katex/dist/katex.min.css?url";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../config";
 import { buildGraph } from "../json-ld";
 import type { Post } from "../models";
+import { filterPosts, postVisibility, sortAsc } from "../utils";
 import "../styles/global.css";
 import JsonLd from "./JsonLd.astro";
 
@@ -13,83 +15,77 @@ export type Props = {
 	post?: Post | undefined;
 };
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-
-const {
-	title = SITE_TITLE,
-	description = SITE_DESCRIPTION,
-	post,
-} = Astro.props;
-
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, post } = Astro.props;
 const route = Astro.url.pathname.replace(/\/$/, "");
-const pageUrl = canonicalURL.href;
-const ogSlug = post?.id ?? (route === "/taste" || route === "/resume" ? route.slice(1) : "home");
-const ogImage = new URL(`/og/${ogSlug}.png`, Astro.site);
+const notFound = route === "/404" || route === "/404.html";
+const noindex = notFound || (post && postVisibility(post).kind !== "live");
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const pageTitle = title.includes(SITE_TITLE) ? title : `${title} · ${SITE_TITLE}`;
+const ogSlug = post?.id ?? (["/taste", "/resume", "/blog", "/uses"].includes(route) ? route.slice(1) : "home");
+const ogImage = new URL(`/og/${ogSlug}.png`, Astro.site).href;
+const ogType = post ? "article" : route === "/resume" ? "profile" : "website";
 
-function pageGraph() {
-	if (post) return buildGraph({ type: "blog-post", post, url: pageUrl });
+async function pageGraph() {
+	if (post) {
+		const cover = post.data.cover && await getImage({ src: post.data.cover });
+		const image = cover ? new URL(cover.src, Astro.site).href : ogImage;
+		return buildGraph({ type: "blog-post", post, url, image });
+	}
+	const page = { url, name: title, description };
 	switch (route) {
 		case "": return buildGraph({ type: "home" });
-		case "/blog": return buildGraph({ type: "blog-index" });
-		case "/resume": return buildGraph({ type: "resume", url: pageUrl });
-		default: return buildGraph({ type: "page", url: pageUrl, name: title });
+		case "/blog": {
+			const posts = (await getCollection("blog", filterPosts)).sort(sortAsc);
+			return buildGraph({ type: "blog-index", posts });
+		}
+		case "/resume": return buildGraph({ type: "resume", url });
+		case "/taste": return buildGraph({ type: "taste", ...page });
+		case "/uses": return buildGraph({ type: "uses", ...page });
+		default: return buildGraph({ type: "page", ...page });
 	}
 }
 
-const jsonLdGraph = pageGraph();
+const graph = noindex ? undefined : await pageGraph();
 ---
-
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-
-<!-- Paper only: form controls and scrollbars stay light. -->
 <meta name="color-scheme" content="light" />
-
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-<!-- Preload the primary reading face for this page. -->
-<link
-  rel="preload"
-  href="/fonts/NordwandMono-Regular.woff2"
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
-<link rel="canonical" href={canonicalURL} />
+<link rel="preload" href="/fonts/NordwandMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
 {post && <link rel="stylesheet" href={katexStyles} />}
 <meta name="generator" content={Astro.generator} />
 
-<!-- Primary Meta Tags -->
-<title>{title}</title>
-<meta name="title" content={title} />
+<title>{pageTitle}</title>
 <meta name="description" content={description} />
-<meta property="description" content={description} />
+<meta name="author" content={SITE_TITLE} />
+<meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
+{!notFound && <link rel="canonical" href={url} />}
 
-<!-- Open Graph / Facebook -->
-<meta property="og:type" content={route === "/resume" ? "profile" : "website"} />
-<meta property="og:url" content={canonicalURL} />
-<meta property="og:title" content={title} />
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
-{route === "/resume" && <meta property="og:image:alt" content={title} />}
+<meta property="og:image:alt" content={pageTitle} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+{post && (
+  <>
+    <meta property="article:author" content={Astro.site} />
+    <meta property="article:published_time" content={post.data.publishDate.toISOString()} />
+    {post.data.updatedDate && <meta property="article:modified_time" content={post.data.updatedDate.toISOString()} />}
+    {post.data.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+  </>
+)}
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={pageTitle} />
 
 <meta content="eZSdmzAXlLkKhNJzfgwDqWORghxnJ8qR9_CHdAh5-xw" name="google-site-verification" />
-
-<!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
-
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL("rss.xml", Astro.site)} />
-
-<!-- Structured data for search engines and LLM crawlers -->
-<JsonLd graph={jsonLdGraph} />
+{graph && <JsonLd graph={graph} />}

@@ -2,11 +2,12 @@ import { getCollection } from "astro:content";
 import type { APIRoute, GetStaticPaths } from "astro";
 import dayjs from "dayjs";
 import { type OgCard, renderOgCard } from "../../og";
+import { postDescription } from "../../post-description";
 import { filterPosts } from "../../utils";
 import raw from "../taste.mdx?raw";
 
 /**
- * One PNG per shareable page (home, résumé, Taste) and one per post
+ * One PNG per shareable page and one per post
  * at /og/<post id>.png. Pre-rendered so nothing runs at request time.
  */
 export const prerender = true;
@@ -20,6 +21,8 @@ export const getStaticPaths = (async () => {
 	const verses = (raw.match(/^### \d+:\d+/gm) ?? []).length;
 
 	const cards: { slug: string; card: OgCard }[] = [
+		{ slug: "blog", card: { kind: "blog" } },
+		{ slug: "uses", card: { kind: "uses" } },
 		{ slug: "home", card: { kind: "home" } },
 		{ slug: "resume", card: { kind: "resume" } },
 		{
@@ -35,7 +38,7 @@ export const getStaticPaths = (async () => {
 			card: {
 				kind: "post" as const,
 				title: post.data.title,
-				description: post.data.description ?? "",
+				description: postDescription(post),
 				date: dayjs(post.data.publishDate).format("DD MMM YYYY").toUpperCase(),
 			},
 		})),

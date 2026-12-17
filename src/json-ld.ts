@@ -1,96 +1,85 @@
-/**
- * JSON-LD structured data builders for search engines and LLM crawlers.
- *
- * The graph is a labelled, directed set of nodes referenced by @id. Shared
- * nodes (Person, WebSite) keep stable IDs so crawlers can merge knowledge
- * across pages. Page-specific nodes (WebPage, BlogPosting, BreadcrumbList)
- * link back via @id references.
- *
- * Not JavaScript: the browser never executes <script type="application/ld+json">.
- * Crawlers (Google, Bing, LLM scrapers) parse the contents as data.
- */
-
-import { SITE_URL, siteMetadata } from "./config";
+import {
+	BLOG_DESCRIPTION,
+	HOME_DESCRIPTION,
+	SITE_TITLE,
+	SITE_URL,
+	siteMetadata,
+	uses,
+} from "./config";
 import { education, experience, person, resumeMeta } from "./content/resume";
 import type { Post } from "./models";
+import { postDescription } from "./post-description";
 
-export const PERSON_ID = `${SITE_URL}/#person`;
-export const WEBSITE_ID = `${SITE_URL}/#website`;
-export const BLOG_ID = `${SITE_URL}/blog/#blog`;
-const PERSON_IMAGE_ID = `${SITE_URL}/#person-image`;
+const home = `${SITE_URL}/`;
+const writing = `${home}blog/`;
+export const PERSON_ID = `${home}#person`;
+export const WEBSITE_ID = `${home}#website`;
+export const BLOG_ID = `${writing}#blog`;
 
-/**
- * The canonical Person node. Referenced by every page via @id.
- * Edit this to refine your bio, languages, or social profiles.
- */
-export const personNode = {
+const author = { "@id": PERSON_ID };
+const site = { "@id": WEBSITE_ID };
+const identity = {
 	"@type": "Person",
-	"@id": PERSON_ID,
-	url: SITE_URL,
-	name: siteMetadata.title,
+	...author,
+	url: home,
+	name: SITE_TITLE,
 	givenName: "Oscar",
 	familyName: "te Giffel",
-	jobTitle: "Senior Frontend Developer",
-	description:
-		"Senior Frontend Developer based in the Netherlands. Writes about software engineering, design, and the craft of building things with code.",
+	jobTitle: person.title,
+	description: HOME_DESCRIPTION,
 	knowsLanguage: ["en", "nl"],
-	nationality: {
-		"@type": "Country",
-		name: "Netherlands",
-	},
-	homeLocation: {
-		"@type": "Place",
-		address: {
-			"@type": "PostalAddress",
-			addressCountry: "NL",
-		},
-	},
-	image: {
-		"@type": "ImageObject",
-		"@id": PERSON_IMAGE_ID,
-		url: `${SITE_URL}/og/home.png`,
-		caption: siteMetadata.title,
-	},
-	sameAs: siteMetadata.socials.map((s) => s.url),
-} as const;
-
-/** Full WebSite node — use on the homepage. */
-export const websiteNode = {
+	homeLocation: { "@type": "Place", name: person.location },
+	sameAs: siteMetadata.socials.map(({ url }) => url),
+};
+const website = {
 	"@type": "WebSite",
-	"@id": WEBSITE_ID,
-	url: `${SITE_URL}/`,
-	name: siteMetadata.title,
-	description: siteMetadata.description,
+	...site,
+	url: home,
+	name: SITE_TITLE,
+	description: HOME_DESCRIPTION,
 	inLanguage: "en",
-	publisher: { "@id": PERSON_ID },
-} as const;
-
-/** Slim WebSite node — sufficient context for single-page crawlers on inner pages. */
-export const websiteSlimNode = {
-	"@type": "WebSite",
-	"@id": WEBSITE_ID,
-	url: `${SITE_URL}/`,
-	name: siteMetadata.title,
-} as const;
-
-/** Blog index node — describes the collection of posts. */
-export const blogNode = {
+	publisher: author,
+};
+const blog = {
 	"@type": "Blog",
 	"@id": BLOG_ID,
-	isPartOf: { "@id": WEBSITE_ID },
-	mainEntityOfPage: { "@id": `${SITE_URL}/blog/#webpage` },
-	name: `${siteMetadata.title}'s Blog`,
-	description: siteMetadata.description,
+	url: writing,
+	isPartOf: site,
+	mainEntityOfPage: { "@id": `${writing}#webpage` },
+	name: `Writing by ${SITE_TITLE}`,
+	description: BLOG_DESCRIPTION,
 	inLanguage: "en",
-	publisher: { "@id": PERSON_ID },
-} as const;
+	publisher: author,
+};
 
-type BreadcrumbStep = { url: string; name: string };
+type Page = { url: string; name: string; description: string };
+type Article = Pick<Post, "id" | "data" | "body">;
+type Context =
+	| { type: "home" }
+	| { type: "resume"; url: string }
+	| { type: "blog-index"; posts: Article[] }
+	| { type: "blog-post"; post: Article; url: string; image: string }
+	| (Page & { type: "page" | "uses" | "taste" });
 
-export function buildBreadcrumb(pageUrl: string, steps: BreadcrumbStep[]) {
+function webPage({ url, name, description }: Page) {
+	return {
+		"@type": "WebPage",
+		"@id": `${url}#webpage`,
+		url,
+		name,
+		description,
+		inLanguage: "en",
+		isPartOf: site,
+	};
+}
+
+function breadcrumbs(url: string, name: string, article = false) {
+	const steps = [{ url: home, name: "Home" }];
+	if (article) steps.push({ url: writing, name: "Writing" });
+	steps.push({ url, name });
 	return {
 		"@type": "BreadcrumbList",
-		"@id": `${pageUrl}#breadcrumb`,
+		"@id": `${url}#breadcrumb`,
 		itemListElement: steps.map((step, index) => ({
 			"@type": "ListItem",
 			position: index + 1,
@@ -100,191 +89,166 @@ export function buildBreadcrumb(pageUrl: string, steps: BreadcrumbStep[]) {
 	};
 }
 
-export function buildWebPage(args: {
-	url: string;
-	name: string;
-	breadcrumbId?: string;
-}) {
-	const node: Record<string, unknown> = {
-		"@type": "WebPage",
-		"@id": `${args.url}#webpage`,
-		url: args.url,
-		isPartOf: { "@id": WEBSITE_ID },
-		name: args.name,
-		inLanguage: "en",
-	};
-	if (args.breadcrumbId) {
-		node.breadcrumb = { "@id": args.breadcrumbId };
-	}
-	return node;
+function resumeGraph(url: string) {
+	const breadcrumb = breadcrumbs(url, "Résumé");
+	return [
+		{
+			...identity,
+			description: resumeMeta.description,
+			knowsAbout: [...new Set(experience.flatMap((entry) => entry.stack))],
+			alumniOf: education.flatMap(({ entries }) =>
+				entries.flatMap(({ school }) =>
+					school ? [{ "@type": "CollegeOrUniversity", name: school }] : [],
+				),
+			),
+		},
+		website,
+		{
+			...webPage({
+				url,
+				name: resumeMeta.title,
+				description: resumeMeta.description,
+			}),
+			"@type": "ProfilePage",
+			mainEntity: author,
+			breadcrumb: { "@id": breadcrumb["@id"] },
+			mentions: experience.map(({ company }) => ({
+				"@type": "Organization",
+				name: company,
+			})),
+		},
+		breadcrumb,
+	];
 }
 
-export function buildProfilePage(args: { url: string; name: string }) {
-	return {
-		"@type": "ProfilePage",
-		"@id": `${args.url}#webpage`,
-		url: args.url,
-		isPartOf: { "@id": WEBSITE_ID },
-		name: args.name,
-		inLanguage: "en",
-		mainEntity: { "@id": PERSON_ID },
-	};
-}
-
-export function buildCollectionPage(args: {
-	url: string;
-	name: string;
-	description?: string;
-	breadcrumbId?: string;
-}) {
-	const node: Record<string, unknown> = {
-		"@type": "CollectionPage",
-		"@id": `${args.url}#webpage`,
-		url: args.url,
-		isPartOf: { "@id": WEBSITE_ID },
-		name: args.name,
-		inLanguage: "en",
-		about: { "@id": PERSON_ID },
-	};
-	if (args.description) node.description = args.description;
-	if (args.breadcrumbId) node.breadcrumb = { "@id": args.breadcrumbId };
-	return node;
-}
-
-export function buildBlogPosting(args: { url: string; post: Post }) {
-	const { url, post } = args;
-	const node: Record<string, unknown> = {
+function articleGraph({
+	post,
+	url,
+	image,
+}: Extract<Context, { type: "blog-post" }>) {
+	const { title, publishDate, updatedDate, tags } = post.data;
+	const description = postDescription(post);
+	const breadcrumb = breadcrumbs(url, title, true);
+	const page = webPage({ url, name: title, description });
+	const article = {
 		"@type": "BlogPosting",
 		"@id": `${url}#blogposting`,
 		url,
-		mainEntityOfPage: { "@id": `${url}#webpage` },
+		mainEntityOfPage: { "@id": page["@id"] },
 		isPartOf: { "@id": BLOG_ID },
-		headline: post.data.title,
+		headline: title,
+		description,
+		image,
 		inLanguage: "en",
-		datePublished: post.data.publishDate.toISOString(),
-		author: { "@id": PERSON_ID },
-		publisher: { "@id": PERSON_ID },
+		datePublished: publishDate.toISOString().slice(0, 10),
+		dateModified: updatedDate?.toISOString().slice(0, 10),
+		author,
+		publisher: author,
+		keywords: tags,
 	};
-	if (post.data.description) node.description = post.data.description;
-	if (post.data.tags?.length) node.keywords = post.data.tags.join(", ");
-	return node;
+	return [
+		identity,
+		website,
+		blog,
+		{
+			...page,
+			mainEntity: { "@id": article["@id"] },
+			breadcrumb: { "@id": breadcrumb["@id"] },
+		},
+		article,
+		breadcrumb,
+	];
 }
 
-type PageGraphContext =
-	| { type: "home" }
-	| { type: "resume"; url: string }
-	| { type: "blog-index" }
-	| { type: "blog-post"; post: Post; url: string }
-	| { type: "page"; url: string; name: string };
-
-/**
- * Builds the full JSON-LD @graph for a page. Includes the shared Person and
- * WebSite nodes plus page-specific nodes.
- */
-export function buildGraph(context: PageGraphContext) {
-	const graph: object[] = [];
-
+export function buildGraph(context: Context): object[] {
 	switch (context.type) {
-		case "home": {
-			graph.push(personNode);
-			graph.push(websiteNode);
-			graph.push(
-				buildProfilePage({ url: `${SITE_URL}/`, name: siteMetadata.title }),
-			);
-			break;
-		}
-		case "resume": {
-			const { url } = context;
-			const breadcrumb = buildBreadcrumb(url, [
-				{ url: `${SITE_URL}/`, name: "Home" },
-				{ url, name: "Résumé" },
-			]);
-			// The homepage card is typography, not a portrait.
-			const { image: _card, ...identity } = personNode;
-			graph.push({
-				...identity,
-				jobTitle: person.title,
-				description: resumeMeta.description,
-				homeLocation: { "@type": "Place", name: person.location },
-				knowsAbout: [...new Set(experience.flatMap((entry) => entry.stack))],
-				alumniOf: education.flatMap(({ entries }) =>
-					entries.flatMap(({ school }) =>
-						school ? [{ "@type": "CollegeOrUniversity", name: school }] : [],
-					),
-				),
-			});
-			graph.push(websiteSlimNode);
-			graph.push({
-				...buildProfilePage({ url, name: resumeMeta.title }),
-				description: resumeMeta.description,
-				breadcrumb: { "@id": breadcrumb["@id"] },
-				mentions: experience.map(({ company }) => ({
-					"@type": "Organization",
-					name: company,
-				})),
-			});
-			graph.push(breadcrumb);
-			break;
-		}
+		case "home":
+			return [
+				identity,
+				website,
+				{
+					...webPage({
+						url: home,
+						name: SITE_TITLE,
+						description: HOME_DESCRIPTION,
+					}),
+					"@type": "ProfilePage",
+					mainEntity: author,
+				},
+			];
+		case "resume":
+			return resumeGraph(context.url);
+		case "blog-post":
+			return articleGraph(context);
 		case "blog-index": {
-			const url = `${SITE_URL}/blog/`;
-			const breadcrumb = buildBreadcrumb(url, [
-				{ url: `${SITE_URL}/`, name: "Home" },
-				{ url, name: "Blog" },
-			]);
-			graph.push(personNode);
-			graph.push(websiteSlimNode);
-			graph.push(blogNode);
-			graph.push(
-				buildCollectionPage({
-					url,
-					name: `${siteMetadata.title}'s Blog`,
-					description: siteMetadata.description,
-					breadcrumbId: breadcrumb["@id"] as string,
-				}),
-			);
-			graph.push(breadcrumb);
-			break;
+			const breadcrumb = breadcrumbs(writing, "Writing");
+			// Link to the full article entities on their canonical pages.
+			const blogPost = context.posts.map(({ id }) => ({
+				"@id": `${writing}${id}/#blogposting`,
+			}));
+			return [
+				identity,
+				website,
+				{ ...blog, blogPost },
+				{
+					...webPage({
+						url: writing,
+						name: blog.name,
+						description: BLOG_DESCRIPTION,
+					}),
+					"@type": "CollectionPage",
+					mainEntity: { "@id": BLOG_ID },
+					breadcrumb: { "@id": breadcrumb["@id"] },
+				},
+				breadcrumb,
+			];
 		}
-		case "blog-post": {
-			const { post, url } = context;
-			const breadcrumb = buildBreadcrumb(url, [
-				{ url: `${SITE_URL}/`, name: "Home" },
-				{ url: `${SITE_URL}/blog/`, name: "Blog" },
-				{ url, name: post.data.title },
-			]);
-			graph.push(personNode);
-			graph.push(websiteSlimNode);
-			graph.push(
-				buildWebPage({
-					url,
-					name: post.data.title,
-					breadcrumbId: breadcrumb["@id"] as string,
-				}),
-			);
-			graph.push(buildBlogPosting({ url, post }));
-			graph.push(breadcrumb);
-			break;
-		}
-		case "page": {
-			const { url, name } = context;
-			const breadcrumb = buildBreadcrumb(url, [
-				{ url: `${SITE_URL}/`, name: "Home" },
-				{ url, name },
-			]);
-			graph.push(personNode);
-			graph.push(websiteSlimNode);
-			graph.push(
-				buildWebPage({
-					url,
-					name,
-					breadcrumbId: breadcrumb["@id"] as string,
-				}),
-			);
-			graph.push(breadcrumb);
-			break;
+		default: {
+			const breadcrumb = breadcrumbs(context.url, context.name);
+			const page = {
+				...webPage(context),
+				author,
+				breadcrumb: { "@id": breadcrumb["@id"] },
+			};
+			if (context.type === "uses") {
+				const items = uses.flatMap(({ items }) => items);
+				return [
+					identity,
+					website,
+					{
+						...page,
+						mainEntity: {
+							"@type": "ItemList",
+							itemListElement: items.map(({ name, href }, index) => ({
+								"@type": "ListItem",
+								position: index + 1,
+								name,
+								url: href,
+							})),
+						},
+					},
+					breadcrumb,
+				];
+			}
+			if (context.type === "taste") {
+				return [
+					identity,
+					website,
+					{
+						...page,
+						mainEntity: {
+							"@type": "CreativeWork",
+							name: context.name,
+							description: context.description,
+							author,
+							inLanguage: "en",
+							url: context.url,
+						},
+					},
+					breadcrumb,
+				];
+			}
+			return [identity, website, page, breadcrumb];
 		}
 	}
-
-	return graph;
 }

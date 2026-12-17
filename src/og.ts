@@ -9,6 +9,7 @@ import { person } from "./content/resume";
 export type OgCard =
 	| { kind: "home" }
 	| { kind: "resume" }
+	| { kind: "blog" | "uses" }
 	| { kind: "post"; title: string; description: string; date: string }
 	| { kind: "taste"; edition: string; verses: string };
 
@@ -47,6 +48,20 @@ function cardCopy(card: OgCard) {
 				title: `${SITE_DESCRIPTION}.`,
 				label: "Work",
 				detail: "Freelance software engineer · Amersfoort",
+				date: "",
+			};
+		case "blog":
+			return {
+				title: "Writing on software engineering and life",
+				label: "Writing",
+				detail: "TypeScript · React · Architecture · Learning",
+				date: "",
+			};
+		case "uses":
+			return {
+				title: "Tools, apps and workflows",
+				label: "Uses",
+				detail: "Editors · Terminal · Teaching tools · macOS",
 				date: "",
 			};
 		case "resume":

@@ -1,7 +1,4 @@
 ---
-
-
-
 import { getCollection, render } from "astro:content";
 import BlogPostLayout from "../../layouts/blog-post.astro";
 import { filterPosts } from "../../utils";
@@ -18,9 +15,9 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 
-const { Content, remarkPluginFrontmatter, headings } = await render(post);
+const { Content, headings } = await render(post);
 ---
 
-<BlogPostLayout post={post} lastModified={remarkPluginFrontmatter.lastModified as Date} headings={headings} >
+<BlogPostLayout post={post} headings={headings}>
   <Content />
 </BlogPostLayout>
