@@ -1,5 +1,6 @@
 ---
 
+import katexStyles from "katex/dist/katex.min.css?url";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../config";
 import { buildGraph } from "../json-ld";
 import type { Post } from "../models";
@@ -61,10 +62,7 @@ const jsonLdGraph = post
   crossorigin
 />
 <link rel="canonical" href={canonicalURL} />
-{!writingIndex && <link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css"
-/>}
+{!writingIndex && <link rel="stylesheet" href={katexStyles} />}
 <meta name="generator" content={Astro.generator} />
 
 <!-- Primary Meta Tags -->
