@@ -1,52 +1,175 @@
 ---
-
 import { getCollection } from "astro:content";
-import Body from "../../components/Body.astro";
-import PageIntro from "../../components/PageIntro.astro";
-import PostRow from "../../components/PostRow.astro";
-import { filterPosts, groupBy, sortAsc } from "../../utils";
+import BaseHead from "../../components/BaseHead.astro";
+import DraftMarker from "../../components/DraftMarker.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { SITE_TITLE, siteMetadata } from "../../config";
+import { filterPosts, postVisibility, sortAsc } from "../../utils";
 
-const posts = await getCollection("blog", filterPosts);
-const reversedPosts = posts.sort(sortAsc);
+// Older posts have no description. Use their opening sentence without Markdown links.
+function openingSentence(body = "") {
+	return body.trim().split("\n", 1)[0]?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").split(/(?<=[.!?])\s/)[0];
+}
 
-const postsByYear = groupBy(reversedPosts, (post) => {
-	const year = new Date(post.data.publishDate).getFullYear();
-	return year.toString();
-});
-
-const sortedYears = Object.keys(postsByYear)
-	.map((year) => Number(year))
-	.sort((a, b) => b - a);
+const posts = (await getCollection("blog", filterPosts)).sort(sortAsc);
+const latest = posts.find((post) => postVisibility(post).kind === "live");
+const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 ---
 
-<Body title="Writing" description="Notes on software, learning, and life.">
-  <PageIntro eyebrow="Writing" title="Notes on software, learning, and life" />
-
-  <section>
-    {
-      sortedYears.map((year) => {
-        const yearPosts = postsByYear[year.toString()] ?? [];
-        return (
-          <div class="year">
-            <h2 class="label year__label">{year}</h2>
-            {yearPosts.map((post) => (
-              <PostRow post={post} variant="inline" />
-            ))}
-          </div>
-        );
-      })
-    }
-  </section>
-</Body>
+<html lang="en">
+	<head>
+		<BaseHead title={`Writing · ${SITE_TITLE}`} description="Notes on software, learning, and life." />
+	</head>
+	<body>
+		<div class="journal">
+			<SiteHeader journal />
+			<main>
+				<h1 class="sr-only">Writing</h1>
+				<ol class="timeline" role="list">
+					{posts.map((post) => {
+						const { title, publishDate, description, tags } = post.data;
+						const visibility = postVisibility(post);
+						const technical = tags.includes("typescript");
+						return (
+							<li>
+								<a href={`/blog/${post.id}/`} class:list={["entry", {
+									latest: post === latest,
+									technical,
+								}]}>
+									<span class="marker" aria-hidden="true" title={technical ? "TypeScript" : "Essay"}></span>
+									<div class="heading">
+										<h2>
+											{post === latest && <span class="flag">Latest</span>}
+											{title}
+											{visibility.kind !== "live" && <DraftMarker visibility={visibility} />}
+										</h2>
+										<time datetime={publishDate.toISOString().slice(0, 10)}>{date.format(publishDate)}</time>
+									</div>
+									<p>{description ?? openingSentence(post.body)}</p>
+								</a>
+							</li>
+						);
+					})}
+				</ol>
+			</main>
+			<footer>
+				<a href="/">{SITE_TITLE}</a>
+				<a href="/rss.xml">RSS</a>
+				<a href="/uses">Uses</a>
+				{siteMetadata.socials.map(({ name, url }) => <a href={url}>{name}</a>)}
+				<a href="mailto:hello@oscartegiffel.com">Email</a>
+			</footer>
+		</div>
+	</body>
+</html>
 
 <style>
-	.year__label {
-		padding: 44px 0 12px;
-		margin: 0;
-		border-bottom: var(--border-hairline-w) solid var(--border-strong);
+	body {
+		padding: 48px;
+		background: #f6f5f0;
+		color: var(--ink);
+		font: 13px/1.35 var(--font-mono);
 	}
-
-	.year:first-child .year__label {
-		padding-top: 0;
+	.journal {
+		max-width: 36rem;
+		overflow-wrap: anywhere;
+	}
+	.timeline {
+		position: relative;
+		display: grid;
+		gap: 16px;
+		margin: 32px 0 32px 8px;
+		padding: 16px 0 16px 25px;
+	}
+	.timeline::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 1px;
+		background: linear-gradient(transparent, #cdd1d6 24px calc(100% - 24px), transparent);
+	}
+	.entry {
+		position: relative;
+		display: grid;
+		gap: 7px;
+		padding: 9px 12px;
+		background: rgb(255 255 255 / 60%);
+		border: 1px solid #d5d4cb;
+		transition: background-color 120ms, border-color 120ms, box-shadow 120ms;
+	}
+	.marker {
+		position: absolute;
+		left: -29px;
+		top: 15px;
+		width: 7px;
+		height: 7px;
+		border-radius: 2px;
+		background: #161b26;
+		outline: 2px solid #f6f5f0;
+	}
+	.technical {
+		background: transparent;
+		border-color: transparent;
+	}
+	.entry:is(:hover, :focus-visible) {
+		color: var(--ink);
+		background: white;
+		border-color: #b7b4a7;
+		box-shadow: 3px 3px #b7b4a7;
+	}
+	.latest, .latest:is(:hover, :focus-visible) {
+		background: white;
+		border-color: var(--ink);
+		box-shadow: 3px 3px var(--ink);
+	}
+	.latest:is(:hover, :focus-visible) {
+		box-shadow: 5px 5px var(--ink);
+	}
+	.heading {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 6px 14px;
+	}
+	h2 {
+		font-weight: 700;
+		text-wrap: pretty;
+	}
+	.flag {
+		display: inline-block;
+		background: #ffda64;
+		font: 11px/16px var(--font-mono);
+		padding: 0 4px;
+		margin-right: 7px;
+		vertical-align: 1px;
+	}
+	time, p {
+		color: #64635c;
+	}
+	time {
+		flex: none;
+		font-size: 12px;
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 16px;
+		font-size: 12px;
+	}
+	footer a {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	footer a:first-child {
+		margin-right: auto;
+	}
+	@media (max-width: 700px) {
+		body { padding: 24px 18px 40px; }
+		.timeline { margin: 24px 0 24px 4px; padding-left: 17px; }
+		.marker { left: -21px; }
+	}
+	@media (max-width: 520px) {
+		.heading { flex-direction: column; gap: 3px; }
+		footer a:first-child { width: 100%; }
 	}
 </style>

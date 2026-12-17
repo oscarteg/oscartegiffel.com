@@ -21,6 +21,7 @@ const {
 } = Astro.props;
 
 const path = Astro.url.pathname;
+const writingIndex = path === "/blog" || path === "/blog/";
 const pageUrl = `${SITE_URL}${path}`;
 
 /* Every page shares a card except the ones that earned their own: each post
@@ -36,7 +37,7 @@ const jsonLdGraph = post
 	? buildGraph({ type: "blog-post", post, url: pageUrl })
 	: path === "/"
 		? buildGraph({ type: "home" })
-		: path === "/blog" || path === "/blog/"
+		: writingIndex
 			? buildGraph({ type: "blog-index" })
 			: buildGraph({ type: "page", url: pageUrl, name: title });
 ---
@@ -51,22 +52,19 @@ const jsonLdGraph = post
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-<!--
-  The grotesk carries every page; preloading the latin subset avoids a
-  flash of fallback text. Other subsets and the mono load on demand.
--->
+<!-- Preload the primary reading face for this page. -->
 <link
   rel="preload"
-  href="/fonts/Archivo-var-latin.woff2"
+  href={writingIndex ? "/fonts/NordwandMono-Regular.woff2" : "/fonts/Archivo-var-latin.woff2"}
   as="font"
   type="font/woff2"
   crossorigin
 />
 <link rel="canonical" href={canonicalURL} />
-<link
+{!writingIndex && <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css"
-/>
+/>}
 <meta name="generator" content={Astro.generator} />
 
 <!-- Primary Meta Tags -->
