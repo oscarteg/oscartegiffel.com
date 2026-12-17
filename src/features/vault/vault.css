@@ -2,11 +2,11 @@
 
 :root {
 	color-scheme: light;
-	--vault-paper: #f4f3f0;
+	--vault-paper: #f6f5f0;
 	--vault-ink: #1a1a19;
 	--vault-muted: #686762;
 	--vault-line: #d9d7d0;
-	--vault-accent: #70553e;
+	--vault-accent: #473816;
 }
 
 * {
@@ -16,7 +16,9 @@ body {
 	margin: 0;
 	background: var(--vault-paper);
 	color: var(--vault-ink);
-	font-family: "Archivo", sans-serif;
+	font:
+		13px / 1.45 "Nordwand Mono",
+		monospace;
 }
 a {
 	color: inherit;
@@ -71,8 +73,9 @@ input {
 }
 .vault-brand > a {
 	font:
-		500 18px "Nordwand Mono",
-		monospace;
+		400 24px "Fraunces",
+		Georgia,
+		serif;
 	letter-spacing: -0.05em;
 	text-decoration: none;
 }
@@ -136,7 +139,7 @@ input {
 		-11px 0 var(--vault-accent);
 }
 mark[data-search] {
-	background: #f0d7a6;
+	background: #ffda64;
 	color: var(--vault-ink);
 }
 mark[data-search][aria-current] {
@@ -153,8 +156,7 @@ mark[data-search][aria-current] {
 	align-items: center;
 	background: var(--vault-paper);
 	border: 1px solid var(--vault-line);
-	border-radius: 8px;
-	box-shadow: 0 3px 14px rgb(0 0 0 / 10%);
+	box-shadow: 3px 3px var(--vault-ink);
 }
 .match-navigation output {
 	padding-inline: 14px;
@@ -176,7 +178,7 @@ mark[data-search][aria-current] {
 	cursor: default;
 }
 .match-navigation button:enabled:hover {
-	background: var(--vault-line);
+	background: #ffda64;
 }
 .vault-main:has(mark[data-search]) {
 	padding-bottom: calc(90px + env(safe-area-inset-bottom));
@@ -286,7 +288,7 @@ mark[data-search][aria-current] {
 }
 :where(.topic-navigation) a:hover,
 :where(.topic-navigation) a.active-topic {
-	background: #e9e6df;
+	background: #ffe797;
 }
 .topic-count {
 	color: var(--vault-muted);
@@ -342,14 +344,20 @@ mark[data-search][aria-current] {
 :where(.vault-topline) a:hover {
 	text-decoration: underline;
 }
+.vault-intro,
+.article-heading h1,
+.vault-prose,
+.collection h2 {
+	font-family: "Fraunces", Georgia, serif;
+}
 .vault-intro {
 	padding: 64px 0 44px;
 	max-width: 740px;
 }
 .vault-intro h1 {
 	font-size: clamp(44px, 5.5vw, 80px);
-	font-weight: 450;
-	letter-spacing: -0.065em;
+	font-weight: 400;
+	letter-spacing: -0.035em;
 	line-height: 1.04;
 	margin: 22px 0 24px;
 }
@@ -395,7 +403,7 @@ mark[data-search][aria-current] {
 }
 .collection h2 {
 	font-size: 23px;
-	font-weight: 450;
+	font-weight: 400;
 	letter-spacing: -0.035em;
 	margin: 0 0 8px;
 }
@@ -463,16 +471,16 @@ mark[data-search][aria-current] {
 }
 .article-heading h1 {
 	font-size: clamp(34px, 3.6vw, 54px);
-	font-weight: 450;
-	letter-spacing: -0.055em;
+	font-weight: 400;
+	letter-spacing: -0.035em;
 	line-height: 1.1;
 	margin: 16px 0 0;
 	overflow-wrap: anywhere;
 }
 .vault-prose {
 	color: #2b2a27;
-	font-size: 16px;
-	line-height: 1.8;
+	font-size: 18px;
+	line-height: 1.65;
 	overflow-wrap: break-word;
 }
 .vault-prose > p:first-child {

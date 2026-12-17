@@ -3,6 +3,8 @@
  * print stylesheet read from it.
  */
 
+import { SITE_TITLE } from "../config";
+
 export type Contact = { label: string; value: string; href: string };
 export type Skill = { label: string; value: string };
 export type Experience = {
@@ -21,7 +23,7 @@ export type EducationGroup = {
 };
 
 export const person = {
-	name: "Oscar te Giffel",
+	name: SITE_TITLE,
 	title: "Freelance Tech Lead · Systems Developer",
 	location: "Amersfoort, The Netherlands",
 	contacts: [

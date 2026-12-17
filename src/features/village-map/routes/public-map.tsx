@@ -77,7 +77,7 @@ export function PublicMap() {
 	}
 
 	return (
-		<div class="relative h-screen w-screen overflow-hidden">
+		<div class="relative h-dvh w-screen overflow-hidden">
 			<Show
 				when={!data.error}
 				fallback={

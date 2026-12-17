@@ -78,16 +78,17 @@ export function ProgressDashboard(props: Props) {
 		<Show when={stats()}>
 			{(s) => (
 				<section
-					class={`absolute top-4 right-4 z-10 bg-white border border-gray-300 rounded-lg py-3 px-4 shadow-lg text-[0.9rem] ${expanded() ? "w-[280px]" : "w-auto"}`}
+					class={`absolute top-4 right-4 z-10 max-w-[calc(100%-2rem)] max-h-[calc(100dvh-9rem)] overflow-y-auto bg-white border border-gray-300 rounded-lg py-3 px-4 shadow-lg text-[0.9rem] ${expanded() ? "w-[280px]" : "w-auto"}`}
 					aria-label="Progress"
 				>
-					<div class="flex justify-between items-center gap-2 mb-2">
+					<div class="flex justify-between items-center gap-2">
 						<span class="font-semibold">
 							{s().visited} / {s().total} visited · {s().pct.toFixed(1)}%
 						</span>
 						<button
 							type="button"
-							class="bg-transparent border-none text-gray-500 text-[0.85rem]"
+							aria-expanded={expanded()}
+							class="bg-transparent border-none text-gray-700 underline text-[0.85rem]"
 							onClick={() => setExpanded(!expanded())}
 						>
 							{expanded() ? "Hide" : "Details"}

@@ -4,14 +4,45 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
+/village-map
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /village-map/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://tile.openstreetmap.org; frame-src https://www.youtube.com https://player.vimeo.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 /blog
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 /blog/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/taste
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/taste/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/uses
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/uses/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/resume
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/resume/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/404
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/404/
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 /vault/*
@@ -22,6 +53,10 @@
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; base-uri 'none'
 
+/mountain-map
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /mountain-map/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://tile.openstreetmap.org; frame-src https://www.youtube.com https://player.vimeo.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

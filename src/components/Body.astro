@@ -34,24 +34,17 @@ const { title, description, post } = Astro.props;
 </html>
 
 <style>
-	/* One centred column; the masthead and colophon share its edges. */
-	.shell {
-		max-width: var(--page-max);
-		min-height: 100vh;
-		margin: 0 auto;
-		padding: 0 var(--page-pad) 90px;
-		display: flex;
-		flex-direction: column;
-	}
-
-	main {
-		flex: 1;
-		min-width: 0;
-	}
-
-	@media (max-width: 900px) {
+	@media screen {
 		.shell {
-			padding: 0 var(--page-pad-narrow) 64px;
+			box-sizing: content-box;
+			max-width: 36rem;
+			padding: 48px;
+			overflow-wrap: anywhere;
+		}
+		main { margin-top: 48px; }
+		@media (max-width: 700px) {
+			.shell { padding: 24px 18px 40px; }
+			main { margin-top: 40px; }
 		}
 	}
 </style>

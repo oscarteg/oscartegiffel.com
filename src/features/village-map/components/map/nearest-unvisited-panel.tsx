@@ -22,7 +22,7 @@ export function NearestUnvisitedPanel(props: Props) {
 	return (
 		<Show when={props.results()}>
 			{(results) => (
-				<div class="absolute bottom-20 left-4 z-10 bg-white border border-gray-300 rounded-lg py-3 px-4 w-[280px] shadow-lg text-[0.9rem]">
+				<div class="absolute bottom-32 max-h-[calc(100dvh-10rem)] overflow-y-auto left-4 z-10 bg-white border border-gray-300 rounded-lg py-3 px-4 w-[280px] shadow-lg text-[0.9rem]">
 					<button
 						type="button"
 						class="float-right border-none bg-transparent text-base text-gray-500"

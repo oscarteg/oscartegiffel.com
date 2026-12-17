@@ -12,9 +12,9 @@ const STATES: readonly { readonly id: PeakState; readonly label: string }[] = [
 
 const chipClass = (active: boolean) =>
 	[
-		"rounded-full border px-3 py-1.5 text-sm transition-colors",
+		"border px-3 py-1.5 text-sm transition-colors",
 		active
-			? "border-glacier-300 bg-glacier-500/25 text-rock-50"
+			? "border-glacier-300 bg-[#ffda64] text-rock-50"
 			: "border-rock-600 bg-rock-900 text-rock-200 hover:border-rock-400",
 	].join(" ");
 

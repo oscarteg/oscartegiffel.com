@@ -1,22 +1,25 @@
 @import "tailwindcss";
+@import "../../styles/fonts.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme {
-	--color-rock-50: #f6f6f5;
-	--color-rock-100: #e7e7e4;
-	--color-rock-200: #d0d0ca;
-	--color-rock-400: #9a9a90;
-	--color-rock-600: #5f5f57;
-	--color-rock-800: #33332e;
-	--color-rock-900: #1f1f1c;
-	--color-rock-950: #141412;
+	--color-rock-50: #1a1a19;
+	--color-rock-100: #252523;
+	--color-rock-200: #393935;
+	--color-rock-300: #53534e;
+	--color-rock-400: #64635c;
+	--color-rock-600: #706f67;
+	--color-rock-800: #d5d4cb;
+	--color-rock-900: #ebe9e4;
+	--color-rock-950: #f6f5f0;
 
-	--color-glacier-300: #8fc7d8;
-	--color-glacier-500: #3d8fa8;
-	--color-glacier-700: #235d70;
-
-	--color-summit-400: #e0a34a;
-	--color-summit-500: #c9822a;
+	--color-glacier-300: #453b1a;
+	--color-glacier-500: #705423;
+	--color-glacier-700: #463403;
+	--color-summit-400: #755106;
+	--color-summit-500: #936712;
+	--radius-md: 0;
+	--font-mono: "Nordwand Mono", monospace;
 }
 
 @layer base {
@@ -27,8 +30,7 @@
 
 	body {
 		@apply bg-rock-950 text-rock-100;
-		font-family:
-			ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+		font-family: var(--font-mono);
 	}
 
 	:focus-visible {
@@ -48,5 +50,24 @@
 	*::after {
 		animation-duration: 0.01ms !important;
 		transition-duration: 0.01ms !important;
+	}
+}
+
+header h1,
+#peak-panel-title {
+	font:
+		400 26px / 1.2 "Fraunces",
+		Georgia,
+		serif;
+	letter-spacing: -0.03em;
+}
+header h1 span {
+	font-family: var(--font-mono);
+	letter-spacing: 0;
+}
+@media (max-width: 640px) {
+	header h1 span {
+		display: block;
+		margin: 4px 0 0;
 	}
 }

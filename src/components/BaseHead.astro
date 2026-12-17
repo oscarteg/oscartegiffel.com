@@ -56,13 +56,13 @@ const jsonLdGraph = post
 <!-- Preload the primary reading face for this page. -->
 <link
   rel="preload"
-  href={writingIndex ? "/fonts/NordwandMono-Regular.woff2" : "/fonts/Archivo-var-latin.woff2"}
+  href="/fonts/NordwandMono-Regular.woff2"
   as="font"
   type="font/woff2"
   crossorigin
 />
 <link rel="canonical" href={canonicalURL} />
-{!writingIndex && <link rel="stylesheet" href={katexStyles} />}
+{post && <link rel="stylesheet" href={katexStyles} />}
 <meta name="generator" content={Astro.generator} />
 
 <!-- Primary Meta Tags -->

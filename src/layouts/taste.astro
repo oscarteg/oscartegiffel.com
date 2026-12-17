@@ -5,8 +5,8 @@ import PageIntro from "../components/PageIntro.astro";
 
 /**
  * The Taste Bible's own layout: a title page with the preface, then the
- * chapter grid from the design — every chapter a ruled cell listing its
- * verses — and finally the verses themselves, so the grid doubles as the
+ * collapsible chapter index listing the
+ * verses — and finally the verses themselves, so the index doubles as the
  * table of contents and the home page's verse anchors still resolve.
  */
 type Heading = { depth: number; slug: string; text: string };
@@ -86,27 +86,19 @@ const chapters = headings.reduce<Chapter[]>((acc, heading) => {
   </PageIntro>
 
   <nav class="chapters" aria-label="Chapters">
-    {
-      chapters.map((chapter) => (
-        <div class="chapter">
-          <h2 class="chapter__head">
-            <span class="label label--tight">Ch. {chapter.number}</span>
-            <a href={`#${chapter.slug}`} class="chapter__title">
-              {chapter.title}
-              {chapter.draft && <span class="chapter__draft">Working draft</span>}
-            </a>
-          </h2>
-          <p class="chapter__verses">
-            {chapter.verses.map((verse, index) => (
-              <>
-                {index > 0 && <span class="chapter__sep" aria-hidden="true"> · </span>}
-                <a href={`#${verse.slug}`}>{verse.title}</a>
-              </>
-            ))}
-          </p>
-        </div>
-      ))
-    }
+    {chapters.map((chapter) => (
+      <details>
+        <summary>
+          <span>Ch. {chapter.number}</span>
+          {chapter.title}
+          {chapter.draft && <mark>Working draft</mark>}
+        </summary>
+        <ul role="list">
+          <li><a href={`#${chapter.slug}`}>Read chapter →</a></li>
+          {chapter.verses.map((verse) => <li><a href={`#${verse.slug}`}>{verse.title}</a></li>)}
+        </ul>
+      </details>
+    ))}
   </nav>
 
   <div class="reading prose prose--sticky-groups">
@@ -115,103 +107,15 @@ const chapters = headings.reduce<Chapter[]>((acc, heading) => {
 </Body>
 
 <style>
-	.preface {
-		font: var(--type-small);
-		font-size: 13.5px;
-		line-height: 1.7;
-		color: var(--text-body);
-		max-width: 60ch;
-		margin: 0 0 14px;
-	}
-
-	.preface--aside {
-		color: var(--text-meta);
-		margin: 0;
-	}
-
-	.preface a {
-		color: var(--text-body);
-		border-bottom: var(--border-hairline-w) solid var(--border-strong);
-	}
-
-	.preface a:hover {
-		color: var(--text-heading);
-	}
-
-	/* --- the chapter grid --- */
-	.chapters {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 52px 64px;
-	}
-
-	.chapter__head {
-		display: flex;
-		align-items: baseline;
-		gap: 12px;
-		padding-bottom: 12px;
-		margin: 0;
-		border-bottom: var(--border-hairline-w) solid var(--border-strong);
-	}
-
-	.chapter__title {
-		font: var(--type-card);
-		font-size: 16px;
-		letter-spacing: var(--track-card);
-		color: var(--text-heading);
-	}
-
-	.chapter__title:hover {
-		color: var(--text-meta);
-	}
-
-	.chapter__draft {
-		margin-left: 8px;
-		font: var(--type-label);
-		font-weight: var(--weight-regular);
-		letter-spacing: var(--track-label-tight);
-		text-transform: uppercase;
-		color: var(--accent-fg);
-	}
-
-	.chapter__verses {
-		font: var(--type-small);
-		line-height: 2.1;
-		color: var(--text-body);
-		padding-top: 12px;
-		margin: 0;
-	}
-
-	.chapter__verses a {
-		color: inherit;
-	}
-
-	.chapter__verses a:hover {
-		color: var(--text-heading);
-	}
-
-	.chapter__sep {
-		color: var(--text-meta);
-	}
-
-	/* --- the verses --- */
-	.reading {
-		width: 100%;
-		max-width: var(--reading-max);
-		margin-top: 100px;
-		padding-top: 88px;
-		border-top: var(--border-hairline-w) solid var(--border-soft);
-	}
-
-	@media (max-width: 760px) {
-		.chapters {
-			grid-template-columns: 1fr;
-			gap: 40px;
-		}
-
-		.reading {
-			margin-top: 64px;
-			padding-top: 56px;
-		}
-	}
+	.preface { font: var(--type-lead); }
+	.preface--aside { margin-top: 12px; font: var(--type-fine); }
+	.chapters { margin: 36px 0; border-bottom: 1px solid var(--rule-strong); }
+	details { border-top: 1px solid var(--rule-strong); }
+	summary { padding: 14px 0; cursor: pointer; }
+	summary span { color: var(--text-muted); margin-inline: 5px 12px; }
+	summary:hover, details[open] summary { font-weight: bold; }
+	mark { background: var(--highlight); font: var(--type-fine); padding: 2px 4px; }
+	ul { margin: 0 0 20px 20px; }
+	li { padding: 5px 0; }
+	.reading :global(h3) { scroll-margin-top: 5rem; }
 </style>

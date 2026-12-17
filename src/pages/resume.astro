@@ -18,12 +18,12 @@ import {
  */
 ---
 
-<Body title="Résumé — Oscar te Giffel" description={profile.lead}>
+<Body title={`Résumé — ${person.name}`} description={profile.lead}>
   <article class="resume">
     <header class="head">
       <div>
         <p class="label label--wide head__eyebrow">Résumé</p>
-        <h1 class="head__name">{person.name}<span class="stop">.</span></h1>
+        <h1 class="head__name">{person.name}</h1>
         <p class="head__title">{person.title}</p>
       </div>
       <div class="head__side">
@@ -47,10 +47,11 @@ import {
     </section>
 
     <section class="section">
-      <h2 class="section__title">Experience<span class="stop">.</span></h2>
+      <h2 class="section__title" id="experience">Experience</h2>
+      <div class="timeline">
       {
         experience.map((entry) => (
-          <article class="entry">
+          <article class="entry paper-entry">
             <div class="entry__main">
               <p class="label label--tight entry__period">
                 {entry.period}
@@ -70,10 +71,11 @@ import {
           </article>
         ))
       }
+      </div>
     </section>
 
     <section class="section">
-      <h2 class="section__title">Skills<span class="stop">.</span></h2>
+      <h2 class="section__title">Skills</h2>
       <dl class="skills">
         {
           skills.map((skill) => (
@@ -88,7 +90,7 @@ import {
 
     <div class="section section--split">
       <section>
-        <h2 class="section__title">Projects<span class="stop">.</span></h2>
+        <h2 class="section__title">Projects</h2>
         {
           projects.map((project) => (
             <article class="cell">
@@ -101,7 +103,7 @@ import {
       </section>
 
       <section>
-        <h2 class="section__title">Education<span class="stop">.</span></h2>
+        <h2 class="section__title">Education</h2>
         {
           education.map((group) => (
             <div class="cell">
@@ -133,299 +135,69 @@ import {
 </script>
 
 <style>
-	/* --- masthead --- */
-	.head {
+	.head, .head__side, .section--profile, .skills__row, .section--split {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 48px;
-		align-items: end;
-		padding: 88px 0 40px;
-		border-bottom: var(--border-hairline-w) solid var(--border-strong);
+		gap: 16px;
 	}
-
-	.head__eyebrow {
-		margin: 0 0 32px;
-	}
-
 	.head__name {
 		font: var(--type-title);
 		letter-spacing: var(--track-display);
-		color: var(--text-heading);
-		margin: 0 0 12px;
+		margin-block: 8px;
 	}
-
-	.head__title {
-		font: var(--type-small);
-		color: var(--text-body);
-		margin: 0;
-	}
-
-	.head__side {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 24px;
-	}
-
-	.contacts {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		min-width: 260px;
-	}
-
-	.contacts__row {
-		padding: 8px 0;
-		border-bottom: var(--border-hairline-w) solid var(--border-hairline);
-		font: var(--type-label-sm);
-		letter-spacing: var(--track-label);
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.contacts__row:last-child {
-		border-bottom: none;
-	}
-
-	.contacts__row a {
-		color: inherit;
-	}
-
-	.contacts__row a:hover {
-		color: var(--text-heading);
-	}
-
+	.head__title, .profile__lead { font: var(--type-lead); }
+	.contacts { display: flex; flex-wrap: wrap; gap: 6px 16px; font: var(--type-fine); }
 	.print {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 14px;
-		padding: 13px 18px;
-		border: none;
-		border-radius: var(--radius-chip);
-		background: var(--surface-ink);
-		color: var(--text-on-ink);
-		font: var(--type-label-sm);
-		letter-spacing: var(--track-label);
-		text-transform: uppercase;
+		justify-self: start;
+		background: var(--highlight);
+		border: 1px solid;
+		padding: 9px 14px;
+		box-shadow: 2px 2px var(--ink);
 		cursor: pointer;
 	}
-
-	.print:hover {
-		background: var(--ink-soft);
-	}
-
-	.print:active {
-		background: var(--accent-press);
-	}
-
-	/* --- sections --- */
-	.section {
-		padding: 64px 0 0;
-	}
-
-	.section--profile {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 440px;
-		gap: 64px;
-		padding-top: 48px;
-	}
-
+	.print:hover { box-shadow: 4px 4px var(--ink); }
+	.section { padding-top: 40px; }
+	.section--profile { padding-top: 24px; }
+	.profile__body, .entry__summary, .cell__body { font: var(--type-small); }
 	.section__title {
-		font: var(--type-h2-sm);
-		letter-spacing: var(--track-heading);
-		color: var(--text-heading);
-		margin: 0 0 40px;
-	}
-
-	.profile__lead {
-		font: var(--type-lead);
-		font-size: 18px;
-		color: var(--text-heading);
-		margin: 0;
-		max-width: 34ch;
-	}
-
-	.profile__body {
-		font: var(--type-small);
-		color: var(--text-body);
-		margin: 0;
-	}
-
-	/* --- experience --- */
-	.entry {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 220px;
-		gap: 24px;
-		align-items: start;
-		padding: 0 0 22px;
-		border-bottom: var(--border-hairline-w) solid var(--border-hairline);
-		margin-bottom: 26px;
-		break-inside: avoid;
-	}
-
-	.entry:last-child {
-		margin-bottom: 0;
-	}
-
-	.entry__period {
-		margin: 0 0 8px;
-	}
-
-	.entry__title {
-		font: var(--type-entry);
+		font: var(--type-h2);
 		letter-spacing: var(--track-entry);
-		color: var(--text-heading);
-		margin: 0;
+		margin-bottom: 16px;
 	}
-
-	.entry__summary {
-		font: var(--type-small);
-		color: var(--text-body);
-		max-width: var(--measure);
-		margin: 8px 0 0;
-	}
-
+	.entry, .cell, .skills__row { break-inside: avoid; }
+	.entry:first-child { border-color: var(--ink); box-shadow: 3px 3px var(--ink); background: white; }
+	.entry__title, .cell__title { font-weight: bold; margin: 6px 0; }
 	.entry__bullets {
-		list-style: none;
-		margin: 14px 0 0;
-		padding: 0;
-		max-width: 66ch;
-		font: var(--type-fine);
-		color: var(--text-muted);
+		list-style: square;
+		padding-left: 18px;
+		margin: 12px 0 4px;
+		font: 400 16px/1.45 var(--font-serif);
+	}
+	.entry__bullets li + li { margin-top: 6px; }
+	.entry__stack { border-top: 1px solid var(--rule); padding-top: 8px; }
+	.skills__row, .cell { padding: 12px 0; border-top: 1px solid var(--rule); }
+	.skills__row { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+	.section--split { gap: 30px; }
+	.edu li { margin-block: 8px; }
+	.edu__meta { display: block; color: var(--text-muted); font: var(--type-fine); }
+	@media (max-width: 480px) {
+		.skills__row { grid-template-columns: 1fr; gap: 4px; }
 	}
 
-	.entry__bullets li {
-		display: flex;
-		gap: 10px;
-		margin-top: 4px;
-	}
-
-	.entry__bullets li::before {
-		content: "—";
-		color: var(--text-meta);
-		flex-shrink: 0;
-	}
-
-	.entry__stack {
-		text-align: right;
-		margin: 0;
-		line-height: 1.7;
-	}
-
-	/* --- skills --- */
-	.skills {
-		margin: 0;
-	}
-
-	.skills__row {
-		display: grid;
-		grid-template-columns: 160px minmax(0, 1fr);
-		gap: 28px;
-		padding: 12px 0;
-		border-bottom: var(--border-hairline-w) solid var(--border-hairline);
-		break-inside: avoid;
-	}
-
-	.skills__row:first-child {
-		border-top: var(--border-hairline-w) solid var(--border-hairline);
-	}
-
-	.skills__row dt {
-		padding-top: 2px;
-	}
-
-	.skills__row dd {
-		font: var(--type-small);
-		color: var(--text-body);
-		margin: 0;
-	}
-
-	/* --- projects + education --- */
-	.section--split {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 64px;
-	}
-
-	.cell {
-		border-top: var(--border-hairline-w) solid var(--border-hairline);
-		padding: 16px 0 24px;
-		break-inside: avoid;
-	}
-
-	.cell__label {
-		margin: 0 0 8px;
-	}
-
-	.cell__title {
-		font: var(--type-card);
-		letter-spacing: var(--track-card);
-		color: var(--text-heading);
-		margin: 0;
-	}
-
-	.cell__body {
-		font: var(--type-fine);
-		color: var(--text-muted);
-		margin: 6px 0 0;
-	}
-
-	.edu {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.edu li {
-		margin-top: 6px;
-	}
-
-	.edu__title {
-		display: block;
-		font: var(--type-small);
-		color: var(--text-heading);
-	}
-
-	.edu__meta {
-		display: block;
-		font: var(--type-fine);
-		color: var(--text-meta);
-	}
-
-	/* --- narrow --- */
-	@media (max-width: 900px) {
-		.head,
-		.section--profile,
-		.section--split {
-			grid-template-columns: 1fr;
-			gap: 32px;
-		}
-
-		.head {
-			padding-top: 48px;
-		}
-
-		.head__side {
-			align-items: flex-start;
-		}
-
-		.entry {
-			grid-template-columns: 1fr;
-			gap: 12px;
-		}
-
-		.entry__stack {
-			text-align: left;
-		}
-
-		.skills__row {
-			grid-template-columns: 1fr;
-			gap: 4px;
-		}
-	}
-
-	/* --- paper --- */
 	@media print {
+		.resume { font-family: var(--font-sans); }
+		.resume .entry__bullets li { margin: 0; }
+		.resume .entry__title, .resume .cell__title, .resume .edu li { margin-block: 2pt; }
+		.resume .skills__row { padding-block: 3pt; }
+		.resume .section { padding-top: 12pt; }
+		.resume .entry__summary, .resume .entry__bullets { line-height: 1.32; }
+		.resume .cell { padding-block: 5pt; }
+		.resume .entry__stack { font-family: var(--font-sans); }
+		.contacts { display: block; }
+		.timeline { display: block; padding: 0; margin: 0; }
+		.timeline::before, .entry.paper-entry::before { display: none; }
+		.entry.paper-entry { box-shadow: none; border: 0; padding: 0; }
+		.entry__stack { border: 0; padding: 0; }
+		.entry__bullets, .entry__summary, .profile__body, .contacts, .cell__body { font-family: inherit; }
 		@page {
 			size: A4;
 			margin: 12mm 14mm;

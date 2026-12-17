@@ -54,7 +54,7 @@ const eyebrow = edition ? `${eyebrowBase} · Edition ${edition}` : eyebrowBase;
     Astro.slots.has("intro") ? (
       <slot name="intro" />
     ) : (
-      <PageIntro eyebrow={eyebrow} title={title} compact>
+      <PageIntro eyebrow={eyebrow} title={title}>
         {markdownUrl && (
           <a class="label label--tight reading__md" href={markdownUrl} target="_blank" rel="noopener noreferrer">
             View as .md ↗

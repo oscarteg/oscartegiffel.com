@@ -1,13 +1,13 @@
 ---
-
 import { getCollection } from "astro:content";
 import Body from "../components/Body.astro";
-import PostRow from "../components/PostRow.astro";
-import Projects from "../components/Projects.astro";
+import { SITE_DESCRIPTION, SITE_TITLE, siteMetadata } from "../config";
+import DraftMarker from "../components/DraftMarker.astro";
 import StatusBadge from "../components/StatusBadge.astro";
-import WorkExperience from "../components/WorkExperience.astro";
-import { filterPosts, sortAsc } from "../utils";
 
+import { filterPosts, postVisibility, sortAsc } from "../utils";
+
+const { workExperience: [job], projects } = siteMetadata.content;
 const posts = await getCollection("blog", filterPosts);
 const recentPosts = posts.sort(sortAsc).slice(0, 5);
 
@@ -38,332 +38,69 @@ const verses = [
 ];
 ---
 
-<Body title="Oscar te Giffel" description="poepie, life and humans">
-  <section class="hero">
-    <div class="hero__top">
-      <p class="label label--wide hero__eyebrow">Freelance · Senior Fullstack Engineer</p>
-    </div>
-    <h1 class="hero__title">poepie, life and humans<span class="stop">.</span></h1>
-
-    <div class="hero__grid">
-      <ul class="facts">
-        <li class="facts__row">TypeScript · Kotlin · Go</li>
-        <li class="facts__row">Amersfoort · Worldwide</li>
-        <li class="facts__row"><StatusBadge label="Available for work" tone="live" /></li>
-        <li class="facts__row"><a href="mailto:hello@oscartegiffel.com">hello@oscartegiffel.com</a></li>
-      </ul>
-      <div class="hero__copy">
-        <p>Freelance since 2023. I build software for Dutch organisations and side projects for myself and my family.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section now">
-    <div>
-      <p class="label label--wide label--accent now__eyebrow">Right now</p>
-      <h2 class="now__title">AI beyond writing code<span class="stop">.</span></h2>
-    </div>
-    <div class="now__copy">
-      <p>I help teams use AI for planning, code and reviews, with people making the calls.</p>
-    </div>
-  </section>
-
-  <WorkExperience />
-
-  <Projects />
-
-  <section class="section">
-    <div class="section__head">
-      <h2 class="section__title">Learning<span class="stop">.</span></h2>
-      <a href="https://github.com/oscarteg" target="_blank" rel="noopener noreferrer" class="label label--tight label--body section__action">GitHub ↗</a>
-    </div>
-
-    <ul class="cells">
-      {
-        roadmap.map((item) => (
-          <li class="cell">
-            <h3 class="cell__title">{item}</h3>
-          </li>
-        ))
-      }
-    </ul>
-
-  </section>
-
-  <section class="section">
-    <div class="section__head">
-      <h2 class="section__title">Taste<span class="stop">.</span></h2>
-      <a href="/taste" class="label label--tight label--body section__action">All principles →</a>
-    </div>
-
-    <ul class="cells">
-      {
-        verses.map((verse) => (
-          <li class="cell">
-            <a href={verse.href} class="cell__link">
-              <p class="label label--tight label--accent cell__label">{verse.ref}</p>
-              <h3 class="cell__title cell__title--verse">{verse.title}</h3>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="section section--last">
-    <div class="section__head section__head--tight">
-      <h2 class="section__title">Writing<span class="stop">.</span></h2>
-      <a href="/blog" class="label label--tight label--body section__action">All posts →</a>
-    </div>
-
-    <div>
-      {recentPosts.map((post) => <PostRow post={post} variant="stacked" />)}
-    </div>
-  </section>
+<Body title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<h1 class="journal-title">{SITE_DESCRIPTION}.</h1>
+	<p class="lead">I’m Oscar, a freelance software engineer in Amersfoort. I build software for Dutch organisations and side projects for myself and my family.</p>
+	<div class="facts">
+		<span>TypeScript · Kotlin · Go</span>
+		<a href="mailto:hello@oscartegiffel.com"><StatusBadge label="Available for work" tone="live" /></a>
+	</div>
+	<section>
+		<h2 class="section-heading">Selected work</h2>
+		<ul class="timeline" role="list">
+			<li><a class="paper-entry latest" href="/resume/#experience">
+				<div class="entry-heading"><strong>{job.company}</strong><small>{job.via}</small></div>
+				<p>{job.description}</p>
+			</a></li>
+			{projects.map((project) => (
+				<li><a class="paper-entry" href={project.url} target="_blank" rel="noopener noreferrer">
+					<div class="entry-heading"><strong>{project.name} ↗</strong><small>{project.status}</small></div>
+					<p>{project.description}</p>
+					<small>{project.stack.join(" · ")}</small>
+				</a></li>
+			))}
+		</ul>
+		<a class="more" href="/resume/">Full experience →</a>
+	</section>
+	<section>
+		<h2 class="section-heading">From the blog</h2>
+		<ul class="links" role="list">
+			{recentPosts.map((post) => (
+				<li><a href={`/blog/${post.id}/`}>{post.data.title}<DraftMarker visibility={postVisibility(post)} /></a>
+					<time datetime={post.data.publishDate.toISOString().slice(0,10)}>{post.data.publishDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
+				</li>
+			))}
+		</ul>
+		<a class="more" href="/blog/">All posts →</a>
+	</section>
+	<section>
+		<h2 class="section-heading">Right now</h2>
+		<p class="lead">I help teams use AI for planning, code and reviews, with people making the calls.</p>
+		<p>Learning · {roadmap.join(" · ")}</p>
+		<a class="more" href="https://github.com/oscarteg">GitHub ↗</a>
+	</section>
+	<section>
+		<h2 class="section-heading">Taste</h2>
+		<ul class="links" role="list">
+			{verses.map((verse) => <li><a href={verse.href}>{verse.title}</a><span>{verse.ref}</span></li>)}
+		</ul>
+		<a class="more" href="/taste/">All principles →</a>
+	</section>
 </Body>
 
 <style>
-	/* --- hero --- */
-	.hero {
-		padding: 100px 0 96px;
-	}
-
-	.hero__top {
+	.lead { font: var(--type-lead); margin: 18px 0; }
+	.facts, .links li {
 		display: flex;
-		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
-		margin: 0 0 40px;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 8px 18px;
 	}
-
-	.hero__eyebrow {
-		margin: 0;
-	}
-
-	.hero__title {
-		font: var(--type-display);
-		letter-spacing: var(--track-display);
-		color: var(--text-heading);
-		max-width: 17ch;
-		margin: 0;
-	}
-
-	.hero__grid {
-		display: grid;
-		grid-template-columns: 260px 1fr 340px;
-		gap: 64px;
-		align-items: end;
-		margin-top: 84px;
-	}
-
-	.facts {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.facts__row {
-		display: flex;
-		align-items: center;
-		padding: 10px 0;
-		border-bottom: var(--border-hairline-w) solid var(--border-hairline);
-		font: var(--type-label-sm);
-		letter-spacing: var(--track-label);
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.facts__row a {
-		color: inherit;
-	}
-
-	.facts__row a:hover {
-		color: var(--text-heading);
-	}
-
-	.hero__copy {
-		grid-column: 3;
-	}
-
-	.hero__copy p {
-		font: var(--type-small);
-		font-size: 12.5px;
-		color: var(--text-body);
-		margin: 0 0 12px;
-	}
-
-	.hero__copy p:last-child {
-		margin-bottom: 0;
-	}
-
-	/* --- sections --- */
-	.section {
-		border-top: var(--border-hairline-w) solid var(--border-soft);
-		padding: var(--section-pad) 0 var(--section-pad-bottom);
-	}
-
-	.section--last {
-		padding-bottom: 40px;
-	}
-
-	.section__head {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 64px;
-		align-items: end;
-		margin-bottom: 60px;
-	}
-
-	.section__head--tight {
-		margin-bottom: 52px;
-	}
-
-	.section__title {
-		font: var(--type-h2);
-		letter-spacing: var(--track-display);
-		color: var(--text-heading);
-		margin: 0;
-	}
-
-	.section__action {
-		padding-bottom: 8px;
-	}
-
-	.section__action:hover {
-		color: var(--text-heading);
-	}
-
-	/* --- right now --- */
-	.now {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 440px;
-		gap: 64px;
-		align-items: start;
-	}
-
-	.now__eyebrow {
-		margin: 0 0 26px;
-	}
-
-	.now__title {
-		font: var(--type-h2-sm);
-		letter-spacing: var(--track-heading);
-		color: var(--text-heading);
-		max-width: 16ch;
-		margin: 0;
-	}
-
-	.now__copy {
-		padding-top: 44px;
-	}
-
-	.now__copy p {
-		font: var(--type-small);
-		color: var(--text-body);
-		margin: 0 0 14px;
-	}
-
-	.now__copy p:last-child {
-		margin-bottom: 0;
-	}
-
-	/* --- three-up cells (learning, taste) --- */
-	.cells {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 24px;
-	}
-
-	.cell {
-		border-top: var(--border-hairline-w) solid var(--border-hairline);
-		padding-top: 16px;
-	}
-
-	.cell__link {
-		display: block;
-		color: inherit;
-	}
-
-	.cell__label {
-		margin: 0 0 8px;
-	}
-
-	.cell__title {
-		font: var(--type-card);
-		letter-spacing: var(--track-card);
-		color: var(--text-heading);
-		margin: 0;
-		transition: color var(--dur) var(--ease);
-	}
-
-	.cell__title--verse {
-		max-width: 24ch;
-	}
-
-	.cell__link:hover .cell__title {
-		color: var(--text-meta);
-	}
-
-	/* --- narrow --- */
-	@media (max-width: 1000px) {
-		.hero__grid {
-			grid-template-columns: 260px 1fr;
-			gap: 48px;
-		}
-
-		.hero__copy {
-			grid-column: 2;
-		}
-
-		.now {
-			grid-template-columns: 1fr;
-			gap: 32px;
-		}
-
-		.now__copy {
-			padding-top: 0;
-		}
-	}
-
-	@media (max-width: 760px) {
-		.hero {
-			padding: 56px 0 64px;
-		}
-
-		.hero__eyebrow {
-			margin-bottom: 28px;
-		}
-
-		.hero__grid {
-			grid-template-columns: 1fr;
-			gap: 40px;
-			margin-top: 56px;
-		}
-
-		.hero__copy {
-			grid-column: 1;
-		}
-
-		.section {
-			padding: 56px 0 64px;
-		}
-
-		.section__head {
-			grid-template-columns: 1fr;
-			gap: 12px;
-			margin-bottom: 36px;
-		}
-
-		.section__action {
-			margin: 0;
-			padding: 0;
-		}
-
-		.cells {
-			grid-template-columns: 1fr;
-		}
-	}
+	.facts, .links time, .links span { font: var(--type-fine); color: var(--text-muted); }
+	section { margin-top: 40px; }
+	.links li { padding: 11px 0; border-top: 1px solid var(--rule); }
+	.links a { text-decoration: none; }
+	.links a:hover { text-decoration: underline; }
+	.more { display: inline-block; margin-top: 16px; }
 </style>

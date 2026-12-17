@@ -1,14 +1,6 @@
 ---
-
-/**
- * The masthead: wordmark left, a row of uppercase links right. The current
- * section reads in ink, the rest in body grey. No hamburger — the row wraps
- * on narrow screens instead of hiding.
- */
 import { SITE_TITLE } from "../config";
 
-type Props = { journal?: boolean };
-const { journal = false } = Astro.props;
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
 	href === "/" ? path === "/" : path.startsWith(href);
@@ -21,8 +13,8 @@ const items = [
 ].map((item) => ({ ...item, active: isActive(item.href) }));
 ---
 
-<header class:list={["masthead", { journal }]}>
-  <a href="/" class="wordmark">{SITE_TITLE}{!journal && <span class="wordmark__mark">®</span>}</a>
+<header class="masthead">
+  <a href="/" class="wordmark">{SITE_TITLE}</a>
   <nav class="masthead__nav" aria-label="Primary">
     {
       items.map((item) => (
@@ -35,82 +27,22 @@ const items = [
 </header>
 
 <style>
-	.masthead {
+	.masthead, nav {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 16px 24px;
-		padding: 28px 0;
+		gap: 16px;
 	}
-
+	.masthead { justify-content: space-between; }
 	.wordmark {
-		font: var(--type-label);
-		font-weight: var(--weight-semibold);
-		letter-spacing: var(--track-label-tight);
-		text-transform: uppercase;
-		color: var(--text-heading);
-		white-space: nowrap;
-	}
-
-	.wordmark__mark {
-		font-size: 8px;
-		vertical-align: super;
-	}
-
-	.masthead__nav {
-		margin-left: auto;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 26px;
-		font: var(--type-label);
-		letter-spacing: var(--track-label-tight);
-		text-transform: uppercase;
-	}
-
-	.masthead__nav a {
-		color: var(--text-body);
-	}
-
-	.masthead__nav a:hover {
-		color: var(--text-meta);
-	}
-
-	.masthead__nav a[aria-current="page"] {
-		color: var(--text-heading);
-	}
-
-	@media (max-width: 640px) {
-		.masthead {
-			padding: 22px 0;
-		}
-
-		.masthead__nav {
-			margin-left: 0;
-			width: 100%;
-			gap: 10px 18px;
-		}
-	}
-
-	.masthead.journal {
-		padding: 0;
-	}
-	.journal .wordmark {
 		font: 400 30px/1.2 var(--font-serif);
 		letter-spacing: -0.035em;
-		text-transform: none;
+		text-decoration: none;
 	}
-	.journal .masthead__nav {
-		font: 14px/1.5 var(--font-mono);
-		letter-spacing: normal;
-		text-transform: none;
-		gap: 12px 16px;
-	}
-	.journal .masthead__nav a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-underline-offset: 7px;
-	}
-	.journal .masthead__nav a:is(:hover, [aria-current]) {
-		text-decoration-thickness: 2px;
+	nav { font-size: 14px; }
+	nav a { text-underline-offset: 7px; }
+	nav a[aria-current] { text-decoration-thickness: 2px; }
+	@media (max-width: 640px) {
+		nav { width: 100%; }
 	}
 </style>

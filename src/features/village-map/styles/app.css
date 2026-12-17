@@ -7,6 +7,17 @@
 
 @import "maplibre-gl/dist/maplibre-gl.css" layer(vendor);
 @import "tailwindcss";
+@import "../../../styles/fonts.css";
+
+@theme {
+	--radius-md: 0;
+	--radius-lg: 0;
+	--shadow-lg: 3px 3px #1a1a19;
+	--shadow-md: 2px 2px #1a1a19;
+	--color-gray-300: #b7b4a7;
+	--color-sky-600: #473816;
+	--color-sky-100: #fff1b8;
+}
 
 @layer base {
 	html,
@@ -16,8 +27,23 @@
 	}
 
 	body {
-		font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+		font-family: "Nordwand Mono", monospace;
 		color: #222;
-		background: #f5f5f5;
+		background: #f6f5f0;
 	}
+}
+
+aside.bg-white {
+	background: #f6f5f0;
+	border-color: #1a1a19;
+}
+aside h2 {
+	font:
+		400 24px / 1.2 "Fraunces",
+		Georgia,
+		serif;
+}
+button[data-active="true"] {
+	background: #ffda64;
+	color: #1a1a19;
 }
