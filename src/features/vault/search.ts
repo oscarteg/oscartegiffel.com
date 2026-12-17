@@ -6,6 +6,7 @@ import {
 	searchNotes,
 	searchTerms,
 } from "./lib/search";
+import { setupReaderNavigation } from "./navigation";
 
 function highlight(
 	element: HTMLElement | DocumentFragment,
@@ -52,6 +53,7 @@ export function setupVaultSearch(
 	topics: HTMLElement,
 	filter: HTMLSelectElement,
 	recent: HTMLElement,
+	onRead: () => void,
 ) {
 	const status = results.querySelector<HTMLElement>("[role=status]");
 	const list = results.querySelector("ul");
@@ -86,10 +88,8 @@ export function setupVaultSearch(
 				link.href = result.href;
 				if (link.pathname === location.pathname) {
 					link.setAttribute("aria-current", "page");
-					link.hash = "reading";
-				} else {
-					link.hash = params.toString();
 				}
+				link.hash = params.toString();
 				const title = document.createElement("span");
 				highlight(title, result.title, terms);
 				const topic = document.createElement("small");
@@ -105,7 +105,7 @@ export function setupVaultSearch(
 					recentSearches.remember();
 					const scroll = sidebar?.scrollTop ?? 0;
 					saveSearch(scroll);
-					if (scroll && link.pathname !== location.pathname) {
+					if (scroll) {
 						link.hash = `${params}&scroll=${scroll}`;
 					}
 				});
@@ -261,6 +261,21 @@ export function setupVaultSearch(
 		if (filter.selectedIndex < 0) filter.value = "";
 		updateSearch(params ? Number(params.get("scroll")) || 0 : saved?.scroll);
 	}
+	setupReaderNavigation(
+		results,
+		() => {
+			highlightNote(searchTerms(input.value));
+			onRead();
+		},
+		() => {
+			const saved = history.state?.vaultSearch;
+			if (
+				saved &&
+				(saved.query !== input.value || saved.topic !== filter.value)
+			)
+				restoreSearch();
+		},
+	);
 	window.addEventListener("pageshow", restoreSearch);
 	window.addEventListener("pagehide", () => {
 		clearTimeout(timer);
