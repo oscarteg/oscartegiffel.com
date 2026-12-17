@@ -4,9 +4,11 @@ import { resolve } from "node:path";
 import satori from "satori";
 import sharp from "sharp";
 import { SITE_DESCRIPTION, SITE_TITLE } from "./config";
+import { person } from "./content/resume";
 
 export type OgCard =
 	| { kind: "home" }
+	| { kind: "resume" }
 	| { kind: "post"; title: string; description: string; date: string }
 	| { kind: "taste"; edition: string; verses: string };
 
@@ -38,27 +40,41 @@ function el(
 	};
 }
 
+function cardCopy(card: OgCard) {
+	switch (card.kind) {
+		case "home":
+			return {
+				title: `${SITE_DESCRIPTION}.`,
+				label: "Work",
+				detail: "Freelance software engineer · Amersfoort",
+				date: "",
+			};
+		case "resume":
+			return {
+				title: person.title,
+				label: "Résumé",
+				detail: person.location,
+				date: "",
+			};
+		case "taste":
+			return {
+				title: "The Taste Bible",
+				label: "Taste",
+				detail: card.verses,
+				date: card.edition,
+			};
+		case "post":
+			return {
+				title: card.title,
+				label: "Writing",
+				detail: card.description,
+				date: card.date,
+			};
+	}
+}
+
 function tree(card: OgCard): Node {
-	const title =
-		card.kind === "home"
-			? `${SITE_DESCRIPTION}.`
-			: card.kind === "taste"
-				? "The Taste Bible"
-				: card.title;
-	const label =
-		card.kind === "home" ? "Work" : card.kind === "taste" ? "Taste" : "Writing";
-	const detail =
-		card.kind === "home"
-			? "Freelance software engineer · Amersfoort"
-			: card.kind === "taste"
-				? card.verses
-				: card.description;
-	const date =
-		card.kind === "post"
-			? card.date
-			: card.kind === "taste"
-				? card.edition
-				: "";
+	const { title, label, detail, date } = cardCopy(card);
 
 	return el(
 		"div",

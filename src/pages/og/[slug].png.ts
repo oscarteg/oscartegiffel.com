@@ -6,7 +6,7 @@ import { filterPosts } from "../../utils";
 import raw from "../taste.mdx?raw";
 
 /**
- * One PNG per shareable page: /og/home.png, /og/taste.png, and one per post
+ * One PNG per shareable page (home, résumé, Taste) and one per post
  * at /og/<post id>.png. Pre-rendered so nothing runs at request time.
  */
 export const prerender = true;
@@ -21,6 +21,7 @@ export const getStaticPaths = (async () => {
 
 	const cards: { slug: string; card: OgCard }[] = [
 		{ slug: "home", card: { kind: "home" } },
+		{ slug: "resume", card: { kind: "resume" } },
 		{
 			slug: "taste",
 			card: {

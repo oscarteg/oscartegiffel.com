@@ -11,6 +11,7 @@
  */
 
 import { SITE_URL, siteMetadata } from "./config";
+import { education, experience, person, resumeMeta } from "./content/resume";
 import type { Post } from "./models";
 
 export const PERSON_ID = `${SITE_URL}/#person`;
@@ -26,7 +27,7 @@ export const personNode = {
 	"@type": "Person",
 	"@id": PERSON_ID,
 	url: SITE_URL,
-	name: "Oscar te Giffel",
+	name: siteMetadata.title,
 	givenName: "Oscar",
 	familyName: "te Giffel",
 	jobTitle: "Senior Frontend Developer",
@@ -48,7 +49,7 @@ export const personNode = {
 		"@type": "ImageObject",
 		"@id": PERSON_IMAGE_ID,
 		url: `${SITE_URL}/og/home.png`,
-		caption: "Oscar te Giffel",
+		caption: siteMetadata.title,
 	},
 	sameAs: siteMetadata.socials.map((s) => s.url),
 } as const;
@@ -171,6 +172,7 @@ export function buildBlogPosting(args: { url: string; post: Post }) {
 
 type PageGraphContext =
 	| { type: "home" }
+	| { type: "resume"; url: string }
 	| { type: "blog-index" }
 	| { type: "blog-post"; post: Post; url: string }
 	| { type: "page"; url: string; name: string };
@@ -189,6 +191,39 @@ export function buildGraph(context: PageGraphContext) {
 			graph.push(
 				buildProfilePage({ url: `${SITE_URL}/`, name: siteMetadata.title }),
 			);
+			break;
+		}
+		case "resume": {
+			const { url } = context;
+			const breadcrumb = buildBreadcrumb(url, [
+				{ url: `${SITE_URL}/`, name: "Home" },
+				{ url, name: "Résumé" },
+			]);
+			// The homepage card is typography, not a portrait.
+			const { image: _card, ...identity } = personNode;
+			graph.push({
+				...identity,
+				jobTitle: person.title,
+				description: resumeMeta.description,
+				homeLocation: { "@type": "Place", name: person.location },
+				knowsAbout: [...new Set(experience.flatMap((entry) => entry.stack))],
+				alumniOf: education.flatMap(({ entries }) =>
+					entries.flatMap(({ school }) =>
+						school ? [{ "@type": "CollegeOrUniversity", name: school }] : [],
+					),
+				),
+			});
+			graph.push(websiteSlimNode);
+			graph.push({
+				...buildProfilePage({ url, name: resumeMeta.title }),
+				description: resumeMeta.description,
+				breadcrumb: { "@id": breadcrumb["@id"] },
+				mentions: experience.map(({ company }) => ({
+					"@type": "Organization",
+					name: company,
+				})),
+			});
+			graph.push(breadcrumb);
 			break;
 		}
 		case "blog-index": {

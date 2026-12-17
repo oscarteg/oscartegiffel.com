@@ -19,7 +19,7 @@ export type Experience = {
 export type Project = { name: string; stack: string; description: string };
 export type EducationGroup = {
 	label: string;
-	entries: { title: string; meta?: string }[];
+	entries: { title: string; school?: string; meta?: string }[];
 };
 
 export const person = {
@@ -48,6 +48,11 @@ export const person = {
 			href: "https://www.linkedin.com/in/otegiffel/",
 		},
 	] satisfies Contact[],
+};
+
+export const resumeMeta = {
+	title: `${person.name} — ${person.title} | Résumé`,
+	description: `${person.name} is a freelance tech lead and systems developer in Amersfoort, Netherlands, specialising in frontend architecture, TypeScript, React and Kotlin.`,
 };
 
 export const profile = {
@@ -267,11 +272,13 @@ export const education: EducationGroup[] = [
 		entries: [
 			{
 				title: "BSc Informatica — Software Engineering",
-				meta: "Hogeschool Leiden · 2013 — 2018",
+				school: "Hogeschool Leiden",
+				meta: "2013 — 2018",
 			},
 			{
 				title: "Minor — Philosophy, World Religions, Spirituality",
-				meta: "Hogeschool Utrecht · 2017 — 2018",
+				school: "Hogeschool Utrecht",
+				meta: "2017 — 2018",
 			},
 		],
 	},

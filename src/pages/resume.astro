@@ -6,6 +6,7 @@ import {
 	experience,
 	person,
 	profile,
+	resumeMeta,
 	projects,
 	skills,
 } from "../content/resume";
@@ -18,7 +19,7 @@ import {
  */
 ---
 
-<Body title={`Résumé — ${person.name}`} description={profile.lead}>
+<Body title={resumeMeta.title} description={resumeMeta.description}>
   <article class="resume">
     <header class="head">
       <div>
@@ -112,7 +113,7 @@ import {
                 {group.entries.map((item) => (
                   <li>
                     <span class="edu__title">{item.title}</span>
-                    {item.meta && <span class="edu__meta">{item.meta}</span>}
+                    {item.meta && <span class="edu__meta">{item.school && <>{item.school} · </>}{item.meta}</span>}
                   </li>
                 ))}
               </ul>
