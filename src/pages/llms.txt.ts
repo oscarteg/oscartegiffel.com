@@ -3,7 +3,7 @@ import { SITE_URL } from "../config";
 
 const body = `# Oscar te Giffel
 
-> Personal site of Oscar te Giffel, senior fullstack engineer. The Taste Bible is his personal code taste — engineering principles and concrete preferences — maintained as a single markdown book.
+> Personal site of Oscar te Giffel, senior fullstack engineer. The Taste Bible collects his engineering principles and concrete preferences in a single markdown book.
 
 ## Taste
 
