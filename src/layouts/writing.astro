@@ -20,11 +20,10 @@ const { title, description, post } = Astro.props;
 		<div class="writing__timeline" data-writing-timeline>
 			<WritingTimeline currentId={post?.id} />
 		</div>
-		{post ? (
-			<div class="writing__reader"><slot /></div>
-		) : (
-			<p class="writing__hint">Select a post to read it here.</p>
-		)}
+		<div class="writing__reader">
+			<p class="writing__status" role="status" data-writing-status></p>
+			{post ? <slot /> : <p class="writing__hint">Select a post to read it here.</p>}
+		</div>
 	</div>
 </Body>
 
@@ -45,6 +44,21 @@ const { title, description, post } = Astro.props;
 		const writingLink = /^\/blog(?:\/[^/]+)?\/?$/.test(link.pathname);
 		link.toggleAttribute("data-astro-reload", !writingLink || !wide());
 	}, { capture: true });
+
+	document.addEventListener("astro:before-preparation", ({ sourceElement, signal }) => {
+		if (!wide() || !(sourceElement instanceof HTMLAnchorElement) || !timeline()?.contains(sourceElement)) return;
+
+		const status = writing()?.querySelector<HTMLElement>("[data-writing-status]");
+		if (!status) return;
+
+		sourceElement.setAttribute("data-pending", "");
+		status.textContent = "Opening post…";
+
+		signal.addEventListener("abort", () => {
+			sourceElement.removeAttribute("data-pending");
+			status.textContent = "";
+		}, { once: true });
+	});
 
 	let timelineScroll = 0;
 	document.addEventListener("astro:before-swap", () => {
@@ -67,7 +81,8 @@ const { title, description, post } = Astro.props;
 	}
 
 	.writing--post .writing__timeline,
-	.writing__hint {
+	.writing__hint,
+	.writing__status {
 		display: none;
 	}
 
@@ -97,6 +112,25 @@ const { title, description, post } = Astro.props;
 			color: var(--text-muted);
 			border-top: 1px solid var(--border-hairline);
 			padding-top: 16px;
+		}
+
+		.writing__status {
+			display: block;
+			position: sticky;
+			top: 12px;
+			z-index: 1;
+		}
+
+		.writing__status:not(:empty) {
+			background: var(--paper);
+			border-left: 4px solid var(--highlight);
+			color: var(--text-heading);
+			font: var(--type-small);
+			padding: 8px 12px;
+		}
+
+		.writing__status:not(:empty) + .writing__hint {
+			display: none;
 		}
 	}
 

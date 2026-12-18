@@ -56,6 +56,10 @@ const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UT
 		border-color: var(--ink);
 		box-shadow: 3px 3px var(--ink);
 	}
+	.paper-entry[data-pending] {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
 	.flag {
 		display: inline-block;
 		background: var(--highlight);
