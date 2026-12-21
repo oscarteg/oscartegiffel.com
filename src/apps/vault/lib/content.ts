@@ -5,6 +5,7 @@ import sanitizeHtml from "sanitize-html";
 
 export const topicNames: Record<string, string> = {
 	"ai-engineering": "AI engineering",
+	"software-architecture": "Software architecture",
 	"staff-engineer": "Staff engineering",
 	"leetcode-patterns": "Algorithm patterns",
 	"typescript-type-system": "TypeScript",

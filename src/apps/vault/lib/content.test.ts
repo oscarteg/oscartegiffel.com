@@ -77,11 +77,18 @@ describe("public wiki boundary", () => {
 	});
 
 	it("publishes only curated documents in approved topics", () => {
-		expect(isPublishedPath("ai-engineering/index.md")).toBe(true);
-		expect(isPublishedPath("ai-engineering/pages/context.md")).toBe(true);
+		for (const path of [
+			"ai-engineering/index.md",
+			"ai-engineering/pages/context.md",
+			"software-architecture/index.md",
+			"software-architecture/pages/event-driven-architecture.md",
+			"software-architecture/sources/vineer-event-driven-architecture.md",
+		])
+			expect(isPublishedPath(path)).toBe(true);
 		for (const path of [
 			"ai-engineering/log.md",
 			"ai-engineering/sources/talk-raw.md",
+			"software-architecture/sources/vineer-event-driven-architecture-raw.md",
 			"ai-engineering/pages/../../journal.md",
 			"private-topic/pages/secret.md",
 			"ai-engineering/attachments/photo.png",
