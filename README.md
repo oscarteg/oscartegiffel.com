@@ -16,21 +16,19 @@ pnpm test         # vitest
 ## Public vault
 
 `/apps/vault/` is a standalone reader for the curated wiki in the private
-`oscarteg/journal-of-everything` repository. Each build uses one snapshot of
-`main`. Publishing a new vault snapshot takes effect on the next site build;
-there is no automatic rebuild when the vault repository changes.
+`oscarteg/journal-of-everything` repository. Each checked build uses one snapshot of
+`main`. Citadel supplies `VAULT_SOURCE_DIR` and the full commit SHA in
+`VAULT_SOURCE_REVISION` so the reader and search index identify that snapshot.
 
-Production requires `VAULT_GITHUB_APP_ID` and `VAULT_GITHUB_APP_PRIVATE_KEY`
-(the PEM contents) for **CitadelAetheron**, with repository **Contents: read**
-permission. Cloudflare Pages receives these through Terraform in `citadel`.
-The build requests a short-lived installation token restricted to
-`journal-of-everything` and `contents: read`, then revokes it after fetching.
-Neither the key nor token is sent to the browser. Missing credentials or
-failed downloads fail the build rather than publishing an empty or stale wiki.
+For local previews, point `VAULT_SOURCE_DIR` at an absolute path to
+`3-resources/wiki` in a local copy of the vault and leave the revision unset.
+Cloudflare Pages rejects filesystem overrides during native builds.
 
-For local development, point `VAULT_SOURCE_DIR` at an absolute path to
-`3-resources/wiki` in a local copy of the vault, then run `pnpm dev` or
-`pnpm build`. This override is rejected on Cloudflare Pages.
+Without a snapshot directory, the loader requires `VAULT_GITHUB_APP_ID` and
+`VAULT_GITHUB_APP_PRIVATE_KEY` (the PEM contents). It requests a short-lived
+installation token restricted to the vault repository and `contents: read`,
+then revokes it after fetching. Missing credentials and failed downloads
+fail the build.
 
 The publication allowlist lives in `src/apps/vault/lib/content.ts`.
 It includes topic indexes, typed concept/entity/synthesis/comparison pages,

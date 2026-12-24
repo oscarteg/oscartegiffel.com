@@ -108,6 +108,12 @@ describe("wiki snapshot loading", () => {
 			expect(vault.documents.map((entry) => entry.path)).toEqual([
 				"ai-engineering/index.md",
 			]);
+			expect(vault.revision).toBe("local");
+			const revision = "a".repeat(40);
+			vi.stubEnv("VAULT_SOURCE_REVISION", revision);
+			expect((await loadVault()).revision).toBe(revision);
+			vi.stubEnv("VAULT_SOURCE_REVISION", "main");
+			await expect(loadVault()).rejects.toThrow("VAULT_SOURCE_REVISION");
 			vi.stubEnv("CF_PAGES", "1");
 			await expect(loadVault()).rejects.toThrow("only for local development");
 		} finally {

@@ -30,6 +30,12 @@ export async function loadVault() {
 	if (local) {
 		if (process.env.CF_PAGES)
 			throw new Error("VAULT_SOURCE_DIR is only for local development.");
+		const snapshotRevision = process.env.VAULT_SOURCE_REVISION;
+		if (snapshotRevision !== undefined) {
+			if (!/^[a-f0-9]{40}$/.test(snapshotRevision))
+				throw new Error("VAULT_SOURCE_REVISION must be a full commit SHA.");
+			revision = snapshotRevision;
+		}
 		const entries = await readdir(local, {
 			recursive: true,
 			withFileTypes: true,
