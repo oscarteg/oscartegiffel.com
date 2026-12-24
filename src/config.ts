@@ -30,7 +30,7 @@ export const siteMetadata = {
 	content: {
 		workExperience: [
 			{
-				period: "2023 — Present",
+				period: "2023 to present",
 				role: "Senior Frontend Developer",
 				company: "DPG Media",
 				via: "Freelance",
@@ -49,7 +49,7 @@ export const siteMetadata = {
 				stack: ["React", "TypeScript", "GraphQL", "NestJS"],
 			},
 			{
-				period: "2021 — 2023",
+				period: "2021 to 2023",
 				role: "Senior Frontend Developer",
 				company: "KVK",
 				via: "via HeadFWD",
@@ -219,7 +219,7 @@ export const uses: UseCategory[] = [
 			{
 				name: "UGREEN Revodok Max 213",
 				description:
-					"13-in-1 Thunderbolt 4 dock, 40 Gbps — dual 4K at 60 Hz or single 8K.",
+					"13-in-1 Thunderbolt 4 dock with 40 Gbps bandwidth. Supports dual 4K at 60 Hz or a single 8K display.",
 			},
 			{ name: "LG Ergo 32UN880", description: "Monitor." },
 			{ name: "Samsung Odyssey G7 LS32BG700EUXEN", description: "Monitor." },

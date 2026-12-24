@@ -36,7 +36,7 @@ const {
 	draftChapters = [],
 } = frontmatter;
 
-const CHAPTER = /^Chapter (\d+) — (.+)$/;
+const CHAPTER = /^Chapter (\d+): +(.+)$/;
 const VERSE = /^\d+:\d+ (.+)$/;
 
 type Chapter = {
@@ -47,7 +47,7 @@ type Chapter = {
 	verses: { title: string; slug: string }[];
 };
 
-/* Fold the flat heading list into chapters: an h2 that reads "Chapter N — …"
+/* Fold the flat heading list into chapters: an h2 that reads "Chapter N: …"
    opens one, each h3 beneath it is a verse. Anything else (Preface,
    Revisions) is left out of the grid. */
 const chapters = headings.reduce<Chapter[]>((acc, heading) => {

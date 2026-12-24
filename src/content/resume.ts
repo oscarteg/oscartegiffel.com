@@ -51,13 +51,13 @@ export const person = {
 };
 
 export const resumeMeta = {
-	title: `${person.name} — ${person.title} | Résumé`,
+	title: `${person.name} | ${person.title} | Résumé`,
 	description: `${person.name} is a freelance tech lead and systems developer in Amersfoort, Netherlands, specialising in frontend architecture, TypeScript, React and Kotlin.`,
 };
 
 export const profile = {
-	lead: "Hi, I'm Oscar — Freelance Tech Lead through Createch and currently senior frontend at DPG Media. Previously IT Tech Lead at Pixcelium (MedTech compliance SaaS) and Chapter Lead Frontend at HeadFWD.",
-	body: "Eight years shipping systems, from Vanilla JS → React, PHP → Kotlin, monolith → microservices, CRUD forms → xState machines. I care about more than the stack: aligning teams and teaching best practices. Depth in frontend architecture, Domain-Driven Design, TypeScript. Next step: principal / staff work — technical strategy and mentoring.",
+	lead: "Hi, I'm Oscar. I'm a freelance tech lead through Createch and currently work as a senior frontend engineer at DPG Media. Previously IT Tech Lead at Pixcelium (MedTech compliance SaaS) and Chapter Lead Frontend at HeadFWD.",
+	body: "Eight years shipping systems, from Vanilla JS → React, PHP → Kotlin, monolith → microservices, CRUD forms → xState machines. I care about more than the stack: aligning teams and teaching best practices. Depth in frontend architecture, Domain-Driven Design, TypeScript. Next step: principal or staff work focused on technical strategy and mentoring.",
 };
 
 export const skills: Skill[] = [
@@ -111,12 +111,12 @@ export const experience: Experience[] = [
 		company: "DPG Media",
 		via: "freelance via Createch",
 		role: "Senior Frontend Engineer",
-		period: "2024 — Present",
+		period: "2024 to present",
 		summary:
 			"Brought in to move DPG's frontend off Vanilla JS onto React + Next.js. Pushing the org from components-as-a-service to components-as-a-product. Architecture direction plus hands-on delivery.",
 		bullets: [
 			"Built a video player component library end-to-end as the flagship product.",
-			"Page-by-page migration to Next.js — no big-bang rewrite, no feature freeze.",
+			"Migrated to Next.js page by page without a full rewrite or a feature freeze.",
 			"Set up CI/CD and pushed Domain-Driven Design on the Kotlin services behind it.",
 			"Coached juniors through code review until they owned whole feature slices instead of single tickets.",
 		],
@@ -125,11 +125,11 @@ export const experience: Experience[] = [
 	{
 		company: "Pixcelium",
 		role: "IT Tech Lead",
-		period: "Jul 2024 — Feb 2026",
+		period: "Jul 2024 to Feb 2026",
 		summary:
-			"Early-stage MedTech compliance SaaS. Owned technical direction in a regulated, slow-moving domain — the product made it simple, clear, and fast without slowing the customer's work.",
+			"Early-stage MedTech compliance SaaS. Owned technical direction in a regulated, slow-moving domain. The product made compliance simpler, clearer, and faster without slowing the customer's work.",
 		bullets: [
-			"Set the architecture from zero — stack choices, compliance tooling, hiring input.",
+			"Set the architecture from scratch, chose the stack and compliance tools, and helped with hiring.",
 			"Product decisions lived between code and regulation.",
 			"Shipped an MVP to MedTech customers; the stack held through the first compliance-audited releases.",
 		],
@@ -139,12 +139,12 @@ export const experience: Experience[] = [
 		company: "KVK",
 		via: "via HeadFWD",
 		role: "Senior Frontend Developer",
-		period: "Jun 2021 — Jan 2023",
+		period: "Jun 2021 to Jan 2023",
 		summary:
 			"Senior lead on seven priority government services used by every business in the Netherlands. Owned frontend architecture, grew the team, pushed back on anything that broke accessibility.",
 		bullets: [
 			"Introduced Domain-Driven Design boundaries; kicked off monolith → micro-frontends.",
-			"Modelled multi-step form flows as xState finite state machines — killed whole classes of submission bugs.",
+			"Eliminated whole classes of submission bugs by modelling multi-step forms as xState finite state machines.",
 			"Led a team of three frontend engineers and sat on the hiring panel.",
 		],
 		stack: [
@@ -161,13 +161,13 @@ export const experience: Experience[] = [
 	{
 		company: "HeadFWD",
 		role: "Chapter Lead Frontend · Senior Frontend Engineer",
-		period: "Feb 2021 — Aug 2023",
+		period: "Feb 2021 to Aug 2023",
 		summary:
 			"Chapter Lead across HeadFWD's frontend engineers alongside senior client delivery. Grew the technical bar of the discipline through chapter days, internal talks, and hiring input.",
 		bullets: [
-			"Chapter Lead — technical growth, chapter days, internal talks, standards across projects.",
-			"Recruitment — owned technical assessment of frontend candidates; aligned interviewers.",
-			"Innovation consultant — technical vision and hands-on work on client innovation projects.",
+			"Led the frontend chapter through chapter days, internal talks, and shared technical standards.",
+			"Owned technical assessment of frontend candidates and aligned interviewers.",
+			"Set technical direction and contributed hands-on to client innovation projects.",
 		],
 		stack: ["TypeScript", "React", "Next.js", "DDD"],
 	},
@@ -175,11 +175,11 @@ export const experience: Experience[] = [
 		company: "Polariks",
 		via: "via HeadFWD",
 		role: "Senior Fullstack Developer",
-		period: "Feb 2023 — Present",
+		period: "Feb 2023 to present",
 		summary:
 			"Data platform giving greenhouse growers insight into their cultivation. Improved both the Scrum process and the product's frontend and BFF.",
 		bullets: [
-			"Strengthened the Scrum process — worked with the team to find and remove bottlenecks.",
+			"Strengthened the Scrum process by working with the team to find and remove bottlenecks.",
 			"Built frontend and BFF in TypeScript + React over NestJS GraphQL; added caching and optimised GraphQL relations for heavy data aggregation.",
 			"Coached junior developers.",
 		],
@@ -199,9 +199,9 @@ export const experience: Experience[] = [
 		company: "Deloitte",
 		via: "via HeadFWD",
 		role: "Senior Frontend Developer",
-		period: "Mar 2021 — Jun 2021",
+		period: "Mar 2021 to Jun 2021",
 		summary:
-			"Helped digitise Deloitte's gamified escape rooms — used to raise awareness on privacy, GDPR, and password hygiene.",
+			"Helped digitise Deloitte's gamified escape rooms, which raise awareness of privacy, GDPR, and password hygiene.",
 		bullets: [
 			"Conceived, designed, and built several browser games (memory, mastermind variants) in Next.js, TypeScript, React, TailwindCSS.",
 		],
@@ -211,13 +211,13 @@ export const experience: Experience[] = [
 		company: "Yokogawa",
 		via: "via HeadFWD",
 		role: "Senior Frontend Developer",
-		period: "Jul 2019 — Jan 2020",
+		period: "Jul 2019 to Jan 2020",
 		summary:
 			"Market leader in process-industry technology. Set up and led the frontend for the control screens used on plant devices and computers.",
 		bullets: [
 			"Rebuilt a large part of the application, fully replacing the legacy Django frontend.",
 			"Gathered and translated requirements with the product owner and business analysts.",
-			"Handled browser compatibility on outdated devices — dropped to vanilla JS where needed — and helped refine the screen designs.",
+			"Used vanilla JS where needed for browser compatibility on outdated devices and helped refine the screen designs.",
 		],
 		stack: [
 			"TypeScript",
@@ -231,7 +231,7 @@ export const experience: Experience[] = [
 	{
 		company: "MoneyMonk",
 		role: "Fullstack Developer",
-		period: "Sep 2016 — Jul 2019",
+		period: "Sep 2016 to Jul 2019",
 		summary:
 			"Early engineer at an accounting SaaS; came back later to lay a fresh frontend foundation while the product crossed startup → scale-up.",
 		bullets: [
@@ -271,14 +271,14 @@ export const education: EducationGroup[] = [
 		label: "Education",
 		entries: [
 			{
-				title: "BSc Informatica — Software Engineering",
+				title: "BSc Informatica: Software Engineering",
 				school: "Hogeschool Leiden",
-				meta: "2013 — 2018",
+				meta: "2013 to 2018",
 			},
 			{
-				title: "Minor — Philosophy, World Religions, Spirituality",
+				title: "Minor in Philosophy, World Religions, and Spirituality",
 				school: "Hogeschool Utrecht",
-				meta: "2017 — 2018",
+				meta: "2017 to 2018",
 			},
 		],
 	},
@@ -286,15 +286,15 @@ export const education: EducationGroup[] = [
 		label: "Training",
 		entries: [
 			{
-				title: "Principal Dev — tech leadership & development process",
+				title: "Principal Dev: tech leadership & development process",
 				meta: "2024",
 			},
-			{ title: "Total TypeScript — Matt Pocock" },
+			{ title: "Total TypeScript (Matt Pocock)" },
 			{
 				title:
-					"Epic React, Testing JavaScript, Advanced React Patterns — Kent C. Dodds",
+					"Epic React, Testing JavaScript, Advanced React Patterns (Kent C. Dodds)",
 			},
-			{ title: "UNLP · Mannenkracht — personal development" },
+			{ title: "UNLP · Mannenkracht: personal development" },
 		],
 	},
 	{
@@ -302,7 +302,7 @@ export const education: EducationGroup[] = [
 		entries: [
 			{
 				title:
-					"Dutch (native) · English (fluent) · Japanese (learning — JLPT N5)",
+					"Dutch (native) · English (fluent) · Japanese (learning, JLPT N5)",
 			},
 		],
 	},
